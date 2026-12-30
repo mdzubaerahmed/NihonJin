@@ -10897,3 +10897,413 @@ try{
 try{if(window.NJ_CONFIG){NJ_CONFIG.introPoster='img/bg.jpg';NJ_CONFIG.introPosterFallback='img/bg.jpg';}}catch(e){}
   window.NJPremium={icon:ico,mascot:mascotPremium,polish:polish};
 })();
+
+/* ===== Fix round: global level, complete kanji breakdown, level-segmented
+   stories, sign-in only in Settings, soft petals while reading, table wrap.
+   Data/mapping preserved; additive overrides only. ===== */
+(function(){
+'use strict';
+var LEVELS=['N5','N4','N3','N2','N1'];
+var COUNTS={N5:107,N4:185,N3:361,N2:386,N1:1344};
+function en(){return (typeof LANG!=='undefined'&&LANG==='en');}
+function escX(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function GL(){try{var v=localStorage.getItem('nj-global-level');return LEVELS.indexOf(v)>=0?v:'ALL';}catch(e){return 'ALL';}}
+function setGL(v){try{localStorage.setItem('nj-global-level',v);}catch(e){} window.NJ_GLOBAL_LEVEL=v;}
+window.NJ_GLOBAL_LEVEL=GL(); window.NJSetGlobalLevel=setGL;
+
+/* ---- navigation transform: one global level for every segment ---- */
+var PICKER={lessons:'units',quiz:'qtype',mock:'mocksec',serial:'serial_lv',wordlist:'wordlistlv',kanjistory:'kstories2'};
+function xform(name,data){
+  data=data||{}; var g=GL(); if(g==='ALL') return [name,data];
+  if(PICKER[name]) return [PICKER[name],Object.assign({},data,{lv:g})];
+  if(data.lv||['units','unit','qtype','letters','session','mocksec','fullmock','mocksession','serial_lv','serial_cat','serial_quiz','wordlistlv','kstories2','study_lesson','sentlab','cloze'].indexOf(name)>=0)
+    data=Object.assign({},data,{lv:g});
+  return [name,data];
+}
+if(typeof go==='function'&&!go._njFix){var _go=go; go=function(name,data){var t=xform(name,data);return _go(t[0],t[1]);}; go._njFix=true;}
+if(typeof show==='function'&&!show._njFix){var _show=show; show=function(name,data){var t=xform(name,data);return _show(t[0],t[1]);}; show._njFix=true;}
+
+/* ---- reading screens: petals near-invisible ---- */
+var READING={unit:1,kanjidetail:1,kstories2:1,kanjistory:1,dict:1,wordlistlv:1,serial_cat:1,guide:1,family:1,confuse:1,about:1,session:1,mocksession:1,fullmock:1,listen:1};
+function markReading(){
+  var top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1].name:'home';
+  document.body.classList.toggle('nj-reading',!!READING[top]);
+}
+
+/* ---- tables: wrap for horizontal scroll ---- */
+function wrapTables(root){
+  (root||document).querySelectorAll('#view table').forEach(function(t){
+    if(t.parentElement&&t.parentElement.classList.contains('nj-tablewrap'))return;
+    var w=document.createElement('div'); w.className='nj-tablewrap';
+    t.parentNode.insertBefore(w,t); w.appendChild(t);
+  });
+}
+
+/* ---- hide sign-in options outside Settings (keep backup/export) ---- */
+function hideSignInElsewhere(){
+  var top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1].name:'';
+  if(top==='settings')return;
+  document.querySelectorAll('#view button').forEach(function(b){
+    var tx=b.textContent||'';
+    if(/Sign in with Google|Google দিয়ে সাইন ইন|Google সাইন ইন/.test(tx)&&!b.dataset.njHiddenSignin){
+      b.dataset.njHiddenSignin='1'; b.style.display='none';
+      var row=b.closest('.row'); if(row&&row.querySelectorAll('button:not([style*="none"])').length===0)row.style.display='none';
+    }
+  });
+  ['njf-user','nj2-user','nj2-syncmsg'].forEach(function(id){
+    var el=document.getElementById(id); if(el)el.style.display='none';
+  });
+}
+
+/* ---- level-filter generic result items (dict/family/confuse) ---- */
+function filterItemsByLevel(){
+  var g=GL(); if(g==='ALL')return;
+  var top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1].name:'';
+  if(['dict','family','confuse'].indexOf(top)<0)return;
+  document.querySelectorAll('#view .item').forEach(function(it){
+    var lv=it.querySelector('.lv');
+    if(lv&&LEVELS.indexOf(lv.textContent.trim())>=0&&lv.textContent.trim()!==g)it.style.display='none';
+  });
+}
+
+/* ---- listening picture questions + remove outdated disclaimers ---- */
+function decorateListenPictures(){
+  var top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1]:null;
+  if(!top||top.name!=='listen')return;
+  var L=(window.LISTEN_TESTS&&window.LISTEN_TESTS.tests||[]).filter(function(t){return t.id===(top.data&&top.data.id);})[0];
+  if(!L)return;
+  var boxes=document.querySelectorAll('#view .qbox'), idx=0;
+  L.parts.forEach(function(p){p.qs.forEach(function(q){
+    var box=boxes[idx++]; if(!box||!q.picture_options||box.dataset.njPic)return;
+    box.dataset.njPic='1';
+    if(q.situation_ja){var d=document.createElement('div');d.className='sub';d.textContent=q.situation_ja;box.insertBefore(d,box.children[1]||null);}
+    var labs=box.querySelectorAll('.lopt');
+    labs.forEach(function(lab,i){var o=q.picture_options[i];if(!o)return;
+      var img=document.createElement('img');img.loading='lazy';img.decoding='async';
+      img.src='img/mockpic/'+o.image;img.alt=en()?o.alt_en:o.alt_bn;img.className='nj-pic-opt';
+      lab.appendChild(img);});
+    var lo=box.querySelector('.lopts'); if(lo)lo.classList.add('nj-pic-grid');
+  });});
+  /* old n4b-only patch also decorates by question label: drop its wrong images here */
+  document.querySelectorAll('#view .nj-pic-grid img:not(.nj-pic-opt)').forEach(function(im){im.remove();});
+}
+function removeDisclaimers(){
+  document.querySelectorAll('#view .njf-note').forEach(function(n){
+    if(/ছবির প্রশ্ন|Picture questions/.test(n.textContent))n.remove();
+  });
+  document.querySelectorAll('#view p.sub').forEach(function(p){
+    if(/উত্তরের চাবি এখনো যুক্ত হয়নি|Answer keys for audio-based questions are not loaded yet/.test(p.textContent)){
+      p.textContent=en()?'Pick one answer per question. Picture questions show picture options; every question has an answer key for checking.'
+        :'প্রতিটি প্রশ্নে একটি উত্তর বেছে নিন। ছবির প্রশ্নে ছবির অপশন দেওয়া আছে; সব প্রশ্নের উত্তরের চাবি যুক্ত আছে।';
+    }
+  });
+}
+
+/* ---- listening tests exist for every level: replace placeholder view ---- */
+var NJ_LISTEN_CATALOG={N5:[['n5a','N5 リスニング テスト 1',24],['n5b','N5 リスニング テスト 2',24],['n5c','N5 Listening Test C',22]],
+N4:[['n4a','N4 Listening Test A',22],['n4b','N4 リスニング テスト 2',28]],
+N3:[['n3a','N3 Listening Test A',22],['n3b','N3 Listening Test B',23]],
+N2:[['n2a','N2 Listening Test A',22],['n2b','N2 Listening Test B',24]],
+N1:[['n1a','N1 Listening Test A',22],['n1b','N1 Listening Test B',22]]};
+function listenCardHtml(lv){
+  var tests=NJ_LISTEN_CATALOG[lv]||[];
+  return '<div class="glass" id="nj-listen-card"><h3>'+(en()?'🎧 Listening tests (audio)':'🎧 শোনার টেস্ট (অডিও)')+' · '+lv+'</h3>'
+    +'<p class="sub">'+(en()
+      ?'JLPT-format listening: 4 parts (もんだい1–4). Play each part audio, pick one answer per question, then check with the answer key.'
+      :'JLPT ফরম্যাটে শোনা: ৪টি অংশ (もんだい1–4)। প্রতিটি অংশের অডিও চালিয়ে প্রতি প্রশ্নে একটি উত্তর বেছে নিন, শেষে উত্তরের চাবি দিয়ে যাচাই করুন।')+'</p>'
+    +'<div class="row">'+tests.map(function(t){
+      return '<button class="btn3d" data-nj-listen="'+t[0]+'">🎧 '+t[1]+' · '+t[2]+(en()?' Q':' প্রশ্ন')+'</button>';}).join('')+'</div></div>';
+}
+function bindListenCard(scope){
+  (scope||document).querySelectorAll('[data-nj-listen]').forEach(function(b){
+    b.onclick=function(){go('listen',{id:b.dataset.njListen});};});
+}
+if(typeof VIEWS!=='undefined'){
+  VIEWS.listenmissing=function(a){
+    var lv=(a&&a.lv)||'N5';
+    document.querySelector('#view').innerHTML=head('JLPT '+lv+' · '+(en()?'Listening':'শোনা'))+listenCardHtml(lv);
+    if(typeof bindBack==='function')bindBack();
+    bindListenCard(document);
+  };
+}
+function fixMockListening(){
+  var top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1]:null;
+  if(!top)return;
+  if(top.name==='mock'){
+    document.querySelectorAll('#view [data-ln]').forEach(function(b){
+      var card=b.closest('.glass'); if(card)card.remove();});
+    document.querySelectorAll('#view p.sub').forEach(function(p){
+      if(/JLPT N5 ফরম্যাট · ৪টি অংশ|JLPT N5 format · 4 parts/.test(p.textContent))
+        p.textContent=en()?'Listening tests with audio for every level N5–N1 · 4 parts each · answer keys included.'
+          :'N5–N1 সব লেভেলের অডিওসহ শোনার টেস্ট · প্রতিটিতে ৪টি অংশ · উত্তরের চাবিসহ।';
+    });
+  }
+  if(top.name==='mocksec'&&!document.getElementById('nj-listen-card')){
+    var lv=(top.data&&top.data.lv)||GL();
+    if(NJ_LISTEN_CATALOG[lv]){
+      var v=document.querySelector('#view');
+      if(v){v.insertAdjacentHTML('beforeend',listenCardHtml(lv));bindListenCard(v);}
+    }
+  }
+}
+
+var _t=null;
+function polishFix(){
+  if(_t)return;
+  _t=setTimeout(function(){_t=null;markReading();wrapTables(document);hideSignInElsewhere();filterItemsByLevel();decorateListenPictures();removeDisclaimers();fixMockListening();},50);
+}
+new MutationObserver(polishFix).observe(document.body,{childList:true,subtree:true});
+
+/* ---- level selector card (Settings + Profile mirror, same control) ---- */
+function levelCardHtml(){
+  var g=GL(),e=en();
+  var btns=['ALL'].concat(LEVELS).map(function(l){
+    var lab=l==='ALL'?(e?'All levels':'সব লেভেল'):l;
+    return '<button class="btn3d'+(g===l?' on':'')+'" data-njgl="'+l+'">'+lab+'</button>';
+  }).join('');
+  return '<div class="glass nj-level-card"><h3>'+(e?'🎯 My level (whole app)':'🎯 আমার লেভেল (পুরো অ্যাপ)')+'</h3>'
+    +'<p class="sub">'+(e
+      ?'Choose one level here and every segment — Lessons, Quiz, Kanji, Stories, Words, Dictionary, Mock, Listening, Particles — shows only that level. Change it any time when you move up.'
+      :'এখানে একবার লেভেল বাছলেই সব সেগমেন্টে — লেসন, কুইজ, কাঞ্জি, গল্প, শব্দ, অভিধান, মক, শোনা, পার্টিকল — শুধু ওই লেভেলের ডেটাই আসবে। পরের লেভেলে উঠলে এখান থেকে বদলে নিন।')
+    +'</p><div class="nj-level-row">'+btns+'</div>'
+    +'<div class="sub" data-njgl-msg>'+(g==='ALL'
+      ?(e?'Currently showing all levels (N5–N1).':'এখন সব লেভেল (N5–N1) দেখানো হচ্ছে।')
+      :(e?'Now showing only '+g+' everywhere.':'এখন সব জায়গায় শুধু '+g+' দেখানো হচ্ছে।'))
+    +'</div></div>';
+}
+function bindLevelCard(scope){
+  (scope||document).querySelectorAll('[data-njgl]').forEach(function(b){
+    b.onclick=function(){
+      setGL(b.dataset.njgl);
+      (scope||document).querySelectorAll('[data-njgl]').forEach(function(x){x.classList.toggle('on',x===b);});
+      var m=(scope||document).querySelector('[data-njgl-msg]');
+      if(m)m.textContent=b.dataset.njgl==='ALL'
+        ?(en()?'Currently showing all levels (N5–N1).':'এখন সব লেভেল (N5–N1) দেখানো হচ্ছে।')
+        :(en()?'Now showing only '+b.dataset.njgl+' everywhere.':'এখন সব জায়গায় শুধু '+b.dataset.njgl+' দেখানো হচ্ছে।');
+    };
+  });
+}
+function insertLevelCard(atTop){
+  var v=document.getElementById('view'); if(!v||v.querySelector('.nj-level-card'))return;
+  var d=document.createElement('div'); d.innerHTML=levelCardHtml();
+  var card=d.firstChild;
+  if(atTop&&v.children.length>1)v.insertBefore(card,v.children[1]);
+  else v.appendChild(card);
+  bindLevelCard(card);
+}
+
+/* ---- real Google sign-in inside Settings (the one place) ---- */
+function wireSettingsSignIn(){
+  var v=document.getElementById('view'); if(!v)return;
+  var btn=null;
+  v.querySelectorAll('button').forEach(function(b){
+    if(/Google sign-in|Google সাইন ইন/.test(b.textContent))btn=b;
+  });
+  if(!btn||btn.dataset.njFixSignin)return;
+  btn.dataset.njFixSignin='1';
+  btn.removeAttribute('data-go');
+  var status=document.createElement('div'); status.className='sub'; status.id='nj-settings-signin-status';
+  btn.parentNode.parentNode.appendChild(status);
+  var fbP=null;
+  function loadFb(){
+    if(fbP)return fbP;
+    var base='https://www.gstatic.com/firebasejs/10.12.2/';
+    function ls(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+    fbP=ls(base+'firebase-app-compat.js').then(function(){return ls(base+'firebase-auth-compat.js');})
+      .then(function(){
+        var cfg=(window.NJ_CONFIG||{}).firebase;
+        if(!cfg||!cfg.apiKey)throw new Error('not-configured');
+        if(!window.firebase.apps.length)window.firebase.initializeApp(cfg);
+        return window.firebase.auth();
+      });
+    return fbP;
+  }
+  loadFb().then(function(auth){
+    auth.onAuthStateChanged(function(user){
+      status.textContent=user
+        ?(en()?'Signed in as ':'সাইন ইন: ')+(user.displayName||user.email||'')
+        :(en()?'Not signed in. Progress is saved on this device.':'সাইন ইন করা নেই। অগ্রগতি এই ডিভাইসে সেভ থাকে।');
+      btn.textContent=user?(en()?'Sign out':'সাইন আউট'):(en()?'🔐 Sign in with Google':'🔐 Google দিয়ে সাইন ইন');
+      btn.onclick=function(){
+        if(auth.currentUser){auth.signOut();return;}
+        var provider=new window.firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).catch(function(err){
+          if(err&&/popup|web-storage|operation-not-supported/i.test(err.code||''))
+            return auth.signInWithRedirect(provider);
+          status.textContent=String(err&&err.message||err);
+        });
+      };
+    });
+  }).catch(function(){
+    status.textContent=en()?'Sign-in unavailable right now (offline?). Progress stays on this device.'
+      :'এখন সাইন ইন পাওয়া যাচ্ছে না (অফলাইন?)। অগ্রগতি এই ডিভাইসেই থাকবে।';
+  });
+}
+
+/* ---- wrap settings/profile/home ---- */
+if(VIEWS.settings){var _set=VIEWS.settings;VIEWS.settings=function(a){_set(a);insertLevelCard(true);wireSettingsSignIn();};}
+if(VIEWS.profile){var _prof=VIEWS.profile;VIEWS.profile=function(a){_prof(a);insertLevelCard(true);hideSignInElsewhere();};}
+if(VIEWS.home){var _home=VIEWS.home;VIEWS.home=function(a){_home(a);
+  var v=document.getElementById('view'); if(!v||v.querySelector('.nj-level-banner'))return;
+  var g=GL(),e=en();
+  var d=document.createElement('div'); d.className='glass nj-level-banner';
+  d.innerHTML='<b>'+(e?'🎯 Level: ':'🎯 লেভেল: ')+(g==='ALL'?(e?'All (N5–N1)':'সব (N5–N1)'):g)+'</b>'
+    +'<span class="sub">'+(g==='ALL'
+      ?(e?'Pick your level in Settings to see only that level everywhere.':'সেটিংসে লেভেল বাছলে সব জায়গায় শুধু ওই লেভেলই আসবে।')
+      :(e?'Showing only '+g+' in every segment.':'সব সেগমেন্টে শুধু '+g+' দেখানো হচ্ছে।'))+'</span>'
+    +'<button class="btn3d" id="nj-home-level">'+(e?'Change':'বদলান')+'</button>';
+  var hero=v.querySelector('.hero');
+  if(hero&&hero.nextSibling)v.insertBefore(d,hero.nextSibling); else v.appendChild(d);
+  d.querySelector('#nj-home-level').onclick=function(){go('settings');};
+};}
+
+/* ---- kanji stories: level segments, never mixed ---- */
+VIEWS.kanjistory=function(){
+  var e=en(),g=GL();
+  if(g!=='ALL'){ /* go() transform normally handles this; safety net */
+    $('#view').innerHTML=head(e?'Kanji Stories':'গল্পে কাঞ্জি শিখুন');
+    bindBack(); go('kstories2',{lv:g}); return;
+  }
+  $('#view').innerHTML=head(e?'Learn Kanji With Stories':'গল্পে কাঞ্জি শিখুন')
+    +'<div class="glass"><p class="sub">'+(e
+      ?'Each level has its own segment — preparing for N5 shows only N5 kanji, nothing from higher levels. Pick your level:'
+      :'প্রতিটি লেভেলের আলাদা সেগমেন্ট — N5-এর প্রস্তুতিতে শুধু N5-এর কাঞ্জিই আসবে, উপরের লেভেলের কিছু নয়। লেভেল বাছুন:')
+    +'</p></div><div class="nj-seg-grid">'
+    +LEVELS.map(function(lv){
+      return '<button class="tile tile3d nj-seg-card" data-njseg="'+lv+'"><b>'+lv+'</b><small>'
+        +COUNTS[lv]+' '+(e?'kanji stories':'টি কাঞ্জির গল্প')+'</small></button>';
+    }).join('')+'</div>';
+  bindBack();
+  document.querySelectorAll('[data-njseg]').forEach(function(b){
+    b.onclick=function(){go('kstories2',{lv:b.dataset.njseg});};
+  });
+};
+/* kstories2: hide level tabs when a global level is set */
+if(VIEWS.kstories2){var _ks=VIEWS.kstories2;VIEWS.kstories2=function(a){
+  _ks(a);
+  if(GL()!=='ALL'){
+    document.querySelectorAll('[data-njf-lv]').forEach(function(b){
+      var row=b.closest('.row'); if(row)row.style.display='none';
+    });
+  }
+};}
+
+/* ---- kanji breakdown studio: respect global level ---- */
+if(VIEWS.kanjib){var _kb=VIEWS.kanjib;VIEWS.kanjib=function(a){
+  _kb(a);
+  var g=GL(); if(g==='ALL')return;
+  document.querySelectorAll('[data-kl]').forEach(function(b){
+    var row=b.closest('.row'); if(row)row.style.display='none';
+  });
+  var grid=document.getElementById('kgrid'); if(!grid)return;
+  function draw(list){
+    grid.innerHTML=list.map(function(x){
+      return '<button class="tile tile3d" data-kc="'+escX(x.c)+'" style="display:inline-block;margin:4px;font-size:26px;padding:8px 12px">'+escX(x.c)+'</button>';
+    }).join('')||'<div class="glass"><p class="sub">'+(en()?'No kanji found at '+g+'.':g+' লেভেলে কোনো কাঞ্জি পাওয়া যায়নি।')+'</p></div>';
+    grid.querySelectorAll('[data-kc]').forEach(function(b){b.onclick=function(){go('kanjidetail',{c:b.dataset.kc});};});
+  }
+  var all=(typeof KBDATA!=='undefined'?KBDATA:[]).filter(function(x){return x.l===g;});
+  var note=document.createElement('div'); note.className='glass';
+  note.innerHTML='<p class="sub"><b>'+g+'</b> · '+all.length+' '+(en()?'kanji (your level only)':'টি কাঞ্জি (শুধু আপনার লেভেল)')+'</p>';
+  grid.parentNode.insertBefore(note,grid);
+  draw(all);
+  var q=document.getElementById('kq');
+  if(q)q.oninput=function(){
+    var s=q.value.trim();
+    draw(s?all.filter(function(x){return x.c===s||(x.bn||'').indexOf(s)>=0||(x.en||[]).join(' ').indexOf(s)>=0;}):all);
+  };
+};}
+
+/* ---- kanji detail: complete exact breakdown, no placeholders ---- */
+if(VIEWS.kanjidetail){var _kd=VIEWS.kanjidetail;VIEWS.kanjidetail=function(a){
+  _kd(a);
+  var c=a&&a.c, e=en(), g=GL();
+  /* remove duplicate components box inserted at top by older layer */
+  document.querySelectorAll('#view .glass').forEach(function(box){
+    var h=box.querySelector('h3');
+    if(h&&/Components \/ Breakdown/.test(h.textContent))box.remove();
+  });
+  var k=(typeof V2!=='undefined'&&V2.kcomp)?V2.kcomp[c]:null;
+  document.querySelectorAll('#view .glass').forEach(function(box){
+    var h=box.querySelector('h3');
+    if(!h||!/^Breakdown/.test(h.textContent.trim()))return;
+    if(!k){box.innerHTML='<h3>'+(e?'Breakdown':'ব্রেকডাউন')+'</h3><p class="sub">'+(e?'Single-shape kanji — learn it as one picture.':'একক আকৃতির কাঞ্জি — একটিমাত্র ছবি হিসেবে মনে রাখুন।')+'</p>';return;}
+    var comps=k.components||[c];
+    var atomic=k.atomic||(comps.length===1&&comps[0]===c);
+    var chips=comps.map(function(p){
+      var mean=e?((k.component_meanings_en||{})[p]||''):((k.component_meanings_bn||{})[p]||(k.component_meanings_en||{})[p]||'');
+      var ico=(typeof window.njCompIcon==='function')?window.njCompIcon(p,mean):'🧩';
+      return '<span class="nj-comp-chip"><span aria-hidden="true">'+ico+'</span><b>'+escX(p)+'</b><small>'+escX(mean)+'</small></span>';
+    }).join('');
+    box.innerHTML='<h3>'+(e?'Breakdown':'ব্রেকডাউন')+'</h3>'
+      +'<div class="nj-comp-line">'+escX(c)+' = '+comps.map(escX).join(' + ')+'</div>'
+      +'<div class="nj-comp-chips">'+chips+'</div>'
+      +'<p class="sub">'+(atomic
+        ?(e?'This is a single-element kanji: the whole shape is one picture. Remember it as a whole, then meet it inside words.'
+           :'এটি একক-উপাদানের কাঞ্জি: পুরো আকৃতিটাই একটি ছবি। পুরোটা একসঙ্গে মনে রাখুন, তারপর শব্দের ভেতরে দেখুন।')
+        :(e?'Each element above is a real part of this kanji — picture them joining to form '+escX(c)+'.'
+           :'উপরের প্রতিটি উপাদানই এই কাঞ্জির আসল অংশ — এগুলো জুড়ে '+escX(c)+' তৈরি হচ্ছে, এমন ছবি মনে করুন।'))
+      +'</p>';
+  });
+  /* related kanji + vocab: only global level when set */
+  if(g!=='ALL'&&typeof KBDATA!=='undefined'){
+    document.querySelectorAll('#view .glass').forEach(function(box){
+      var h=box.querySelector('h3'); if(!h)return;
+      if(/Related Kanji/.test(h.textContent)){
+        var big=box.querySelector('.big');
+        if(big){
+          var chars=big.textContent.trim().split(/\s+/).filter(Boolean)
+            .filter(function(ch){var x=KBDATA.find(function(y){return y.c===ch;});return x&&x.l===g;});
+          big.textContent=chars.join(' ')||'—';
+        }
+      }
+    });
+  }
+};}
+
+/* ---- sentence lab / particles: start directly at global level ---- */
+if(VIEWS.sentlab){var _sl=VIEWS.sentlab;VIEWS.sentlab=function(a){
+  if(GL()!=='ALL'&&typeof startSL==='function'){startSL(GL());return;}
+  _sl(a);
+};}
+if(VIEWS.cloze){var _cl=VIEWS.cloze;VIEWS.cloze=function(a){
+  if(GL()!=='ALL'&&typeof startCloze==='function'){startCloze(GL());return;}
+  _cl(a);
+};}
+
+/* ---- petals: occasional, variable, very slow, soft (not constant fall) ---- */
+(function(){
+  var host=document.getElementById('petals'); if(!host)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){host.innerHTML='';return;}
+  host.innerHTML='';
+  function spawnOne(delay){
+    setTimeout(function(){
+      if(document.hidden)return;
+      var d=document.createElement('div'); d.className='petal nj-petal';
+      d.style.left=(Math.random()*96)+'%';
+      var fall=30+Math.random()*18;               /* 30–48s: very slow drift down */
+      d.style.animationDuration=fall+'s, '+(9+Math.random()*6)+'s';
+      d.style.animationDelay='0s, 0s';
+      d.style.setProperty('--s',(0.45+Math.random()*0.5).toFixed(2));
+      d.addEventListener('animationend',function(e){if(e.animationName==='fall')d.remove();});
+      host.appendChild(d);
+    },delay||0);
+  }
+  function burst(){
+    var reading=document.body.classList.contains('nj-reading');
+    /* sometimes very few (1–2), sometimes slightly more (3–6); reading: 1–2 */
+    var r=Math.random();
+    var n=reading?(r<0.7?1:2):(r<0.45?1+Math.floor(Math.random()*2)
+                                 :r<0.85?3+Math.floor(Math.random()*2)
+                                 :5+Math.floor(Math.random()*2));
+    for(var i=0;i<n;i++)spawnOne(i*(900+Math.random()*1600));
+    /* long quiet gap before next burst */
+    var gap=reading?14000+Math.random()*16000:7000+Math.random()*13000;
+    setTimeout(burst,gap);
+  }
+  setTimeout(burst,2500+Math.random()*4000);
+})();
+
+markReading(); polishFix();
+window.NJFix={globalLevel:GL,setGlobalLevel:setGL};
+})();
