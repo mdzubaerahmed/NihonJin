@@ -11047,10 +11047,116 @@ function fixMockListening(){
   }
 }
 
+/* ---- example sentences: stacked cards (JP / romaji / meaning) ---- */
+function transformExamples(){
+  document.querySelectorAll('#view .lesson table').forEach(function(tbl){
+    if(tbl.dataset.njEx)return;
+    var rows=[].slice.call(tbl.querySelectorAll('tr'));
+    if(!rows.length)return;
+    var head='', el=tbl;
+    while(el&&el.previousElementSibling){el=el.previousElementSibling;
+      if(/^H[1-4]$/.test(el.tagName)){head=el.textContent;break;}}
+    var isExample=/বাক্যে ব্যবহার|উদাহরণ|example|in sentences/i.test(head);
+    var sentenceLike=rows.some(function(r){
+      var c=r.querySelector('td'); return c&&/[。！？]/.test(c.textContent)&&c.textContent.trim().length>8;});
+    if(!isExample&&!sentenceLike)return;
+    var dataRows=rows.filter(function(r){return r.querySelectorAll('td').length>=2;});
+    if(!dataRows.length)return;
+    tbl.dataset.njEx='1';
+    var wrap=document.createElement('div'); wrap.className='nj-examples';
+    dataRows.forEach(function(r){
+      var cells=[].slice.call(r.querySelectorAll('td'));
+      var card=document.createElement('div'); card.className='nj-ex-card';
+      cells.forEach(function(c,i){
+        var line=document.createElement('div');
+        line.className='nj-ex-line '+(i===0?'nj-ex-jp':i===1?'nj-ex-romaji':'nj-ex-meaning');
+        line.innerHTML=c.innerHTML; card.appendChild(line);
+      });
+      wrap.appendChild(card);
+    });
+    var holder=tbl.closest('.nj-tablewrap')||tbl;
+    holder.parentNode.replaceChild(wrap,holder);
+  });
+  /* pre/code example blocks: JP / romaji / meaning, either 3-line groups
+     or space-aligned columns on one line */
+  document.querySelectorAll('#view .lesson pre').forEach(function(pre){
+    if(pre.dataset.njEx)return;
+    var txt=pre.textContent.replace(/\r/g,'').trim();
+    if(!/[぀-ヿ一-鿿]/.test(txt))return;
+    var cards=[];
+    var lines=txt.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+    var colLines=lines.map(function(l){return l.split(/\s{2,}/);});
+    if(colLines.length&&colLines.every(function(p){return p.length===3;})){
+      cards=colLines;
+    }else{
+      var groups=txt.split(/\n\s*\n/).map(function(g){
+        return g.split('\n').map(function(l){return l.trim();}).filter(Boolean);});
+      if(groups.length&&groups.every(function(g){return g.length===3;}))cards=groups;
+      else if(lines.length%3===0&&lines.length>=3){
+        for(var i=0;i<lines.length;i+=3)cards.push(lines.slice(i,i+3));
+      }
+    }
+    if(!cards.length)return;
+    pre.dataset.njEx='1';
+    var wrap=document.createElement('div'); wrap.className='nj-examples';
+    cards.forEach(function(parts){
+      var card=document.createElement('div'); card.className='nj-ex-card';
+      parts.forEach(function(t,i){
+        var line=document.createElement('div');
+        line.className='nj-ex-line '+(i===0?'nj-ex-jp':i===1?'nj-ex-romaji':'nj-ex-meaning');
+        line.textContent=t; card.appendChild(line);
+      });
+      wrap.appendChild(card);
+    });
+    pre.parentNode.replaceChild(wrap,pre);
+  });
+}
+
+/* ---- vocab/example tables: JP | romaji | meaning | usage, scrollable ---- */
+function reorderTables(){
+  document.querySelectorAll('#view .lesson table').forEach(function(tbl){
+    if(tbl.dataset.njCols)return;
+    var rows=[].slice.call(tbl.querySelectorAll('tr'));
+    var data=rows.filter(function(r){return r.querySelectorAll('td').length>=3;});
+    if(data.length<2)return;
+    var ncol=data[0].querySelectorAll('td').length;
+    if(ncol>4)return;
+    function colText(i){return data.slice(0,6).map(function(r){
+      var c=r.querySelectorAll('td')[i]; return c?c.textContent.trim():'';}).join(' ');}
+    var jpCol=-1, romaCol=-1;
+    for(var i=0;i<ncol;i++){
+      var t=colText(i);
+      if(jpCol<0&&/[぀-ヿ]/.test(t))jpCol=i;
+      else if(romaCol<0&&/^[A-Za-zĀāĒēĪīŌōŪū'’\-.,!?()0-9\s]+$/.test(t)&&/[a-z]/.test(t))romaCol=i;
+    }
+    if(jpCol<0||romaCol<0)return;
+    tbl.dataset.njCols='1';
+    var rest=[]; for(var j=0;j<ncol;j++)if(j!==jpCol&&j!==romaCol)rest.push(j);
+    var order=[jpCol,romaCol].concat(rest);
+    rows.forEach(function(r){
+      var cells=[].slice.call(r.children);
+      if(cells.length!==ncol)return;
+      order.forEach(function(idx){r.appendChild(cells[idx]);});
+    });
+    var labels=en()?['Japanese','Romaji','Meaning','When used']
+                   :['জাপানি','উচ্চারণ (romaji)','অর্থ','কখন ব্যবহার'];
+    var ths=tbl.querySelectorAll('th');
+    if(ths.length===ncol){
+      ths.forEach(function(th,k){th.textContent=labels[k];});
+    }else if(!ths.length){
+      var thead=document.createElement('thead');
+      thead.innerHTML='<tr>'+order.map(function(_,k){
+        return '<th>'+labels[k]+'</th>';}).join('')+'</tr>';
+      tbl.insertBefore(thead,tbl.firstChild);
+    }
+    tbl.classList.add('nj-vocab-table');
+  });
+}
+
 var _t=null;
 function polishFix(){
   if(_t)return;
-  _t=setTimeout(function(){_t=null;markReading();wrapTables(document);hideSignInElsewhere();filterItemsByLevel();decorateListenPictures();removeDisclaimers();fixMockListening();},50);
+  _t=setTimeout(function(){_t=null;markReading();transformExamples();reorderTables();wrapTables(document);hideSignInElsewhere();filterItemsByLevel();decorateListenPictures();removeDisclaimers();fixMockListening();},50);
 }
 new MutationObserver(polishFix).observe(document.body,{childList:true,subtree:true});
 
