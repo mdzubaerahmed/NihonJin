@@ -11458,13 +11458,15 @@ if(VIEWS.home){var _home=VIEWS.home;VIEWS.home=function(a){
     var t=view.querySelector('.grid3 [data-go="'+name+'"] small');
     if(t)t.textContent=en()?subs[name][1]:subs[name][0];
   });
-  /* level banner: change level in Profile now */
-  var ch=document.getElementById('nj-home-level');
-  if(ch)ch.onclick=function(){go('profile');};
-  var banner=view.querySelector('.nj-level-banner .sub');
-  if(banner&&/সেটিংসে|in Settings/.test(banner.textContent)){
-    banner.textContent=en()?'Pick your level in Profile to see only that level everywhere.'
-                           :'প্রোফাইলে লেভেল বাছলে সব জায়গায় শুধু ওই লেভেলই আসবে।';
+  /* no level banner on Home: level changes only from Profile */
+  view.querySelectorAll('.nj-level-banner').forEach(function(b){b.remove();});
+  /* segment labels reflect chosen level (no banner card) */
+  var gl='ALL'; try{gl=localStorage.getItem('nj-global-level')||'ALL';}catch(e){}
+  if(['N5','N4','N3','N2','N1'].indexOf(gl)>=0){
+    var lt=view.querySelector('.grid3 [data-go="lessons"] small');
+    if(lt)lt.textContent=gl+(en()?' lessons':' লেসন');
+    var sec=view.querySelector('.nj-sec-title span');
+    if(sec)sec.textContent='JLPT '+gl;
   }
 };}
 
