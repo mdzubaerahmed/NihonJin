@@ -1,5 +1,5 @@
 /* NihonJin phase-2 service worker — workstream I replacement template.
- * Drop-in replacement for packaging/sw.js: same vdctaff30853ec /
+ * Drop-in replacement for packaging/sw.js: same vopn69c5472fb6 /
  * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
  *
  * Changes vs packaging template (offline dictionary guarantee):
@@ -30,13 +30,13 @@
  * remain versioned per deploy and old ones are purged.
  */
 'use strict';
-var VERSION = 'vdctaff30853ec';
+var VERSION = 'vopn69c5472fb6';
 var SHELL_CACHE = 'nj-shell-' + VERSION;
 var RUNTIME_CACHE = 'nj-runtime-' + VERSION;
 var DICT_CACHE = 'nj-dict-v1';
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, DICT_CACHE,
   'transformers-cache', 'nihonjin-offline-mt-v1'];
-var PRECACHE = ["./?v=vdctaff30853ec", "index.html?v=vdctaff30853ec", "manifest.webmanifest", "assets/app.css?v=vdctaff30853ec", "assets/loader.js?v=vdctaff30853ec", "assets/app.js?v=vdctaff30853ec", "data/index.json?v=vdctaff30853ec"];
+var PRECACHE = ["./?v=vopn69c5472fb6", "index.html?v=vopn69c5472fb6", "manifest.webmanifest", "assets/app.css?v=vopn69c5472fb6", "assets/loader.js?v=vopn69c5472fb6", "assets/app.js?v=vopn69c5472fb6", "data/index.json?v=vopn69c5472fb6"];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(

@@ -11815,3 +11815,56 @@ window.addEventListener('offline',function(){if(topName()==='dict'&&_lastQ)rende
 schedule();
 window.NJDictAll={decorate:decorateDict,online:renderOnline,romaji:kanaToRomaji};
 })();
+
+/* ===== Premium opening + Fuji watermark (welcome / name / home only) ===== */
+(function(){
+'use strict';
+function en2(){ try{ return typeof LANG!=='undefined'&&LANG==='en'; }catch(e){ return false; } }
+function decorateOpening(){
+  var wrap=document.getElementById('introWrap'); if(!wrap) return;
+  var title=wrap.querySelector('.intro-title');
+  if(title&&!title.dataset.njPrem){
+    title.dataset.njPrem='1';
+    title.innerHTML=en2()?'Welcome to <span class="nj-t-pink">NihonJin</span>'
+                         :'<span class="nj-t-pink">NihonJin</span>-এ স্বাগতম';
+    var sub=document.createElement('div'); sub.className='nj-intro-sub';
+    sub.textContent=en2()?'JLPT N5–N1 Japanese, explained in Bangla and English — lessons, kanji stories and mock tests.'
+                         :'JLPT N5–N1 জাপানি, বাংলা ও ইংরেজি ব্যাখ্যায় — লেসন, কাঞ্জি গল্প আর মক টেস্ট।';
+    title.insertAdjacentElement('afterend',sub);
+  }
+  var q=wrap.querySelector('.intro-q');
+  if(q&&!q.dataset.njPrem){
+    q.dataset.njPrem='1';
+    var sub2=document.createElement('div'); sub2.className='nj-intro-sub';
+    sub2.textContent=en2()?'Fuji-chan will greet you by name.':'ফুজি-চান তোমাকে নাম ধরে স্বাগত জানাবে।';
+    q.insertAdjacentElement('afterend',sub2);
+  }
+  if(!wrap.querySelector('.nj-intro-credit')){
+    var cr=document.createElement('div'); cr.className='nj-intro-credit';
+    cr.textContent='Mount Fuji photo: Midori · CC BY 3.0 · Wikimedia Commons';
+    wrap.appendChild(cr);
+  }
+}
+new MutationObserver(decorateOpening).observe(document.body,{childList:true,subtree:true});
+decorateOpening();
+/* Home-only Fuji watermark layer */
+var fuji=document.createElement('div'); fuji.id='nj-fuji-home'; fuji.setAttribute('aria-hidden','true');
+document.body.insertBefore(fuji,document.body.firstChild);
+function syncHome(){
+  var top=''; try{ top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1].name:''; }catch(e){}
+  document.body.classList.toggle('nj-on-home',top==='home');
+}
+new MutationObserver(syncHome).observe(document.getElementById('view')||document.body,{childList:true});
+setInterval(syncHome,800); syncHome();
+/* Photo credit in About (CC BY 3.0) */
+new MutationObserver(function(){
+  var view=document.getElementById('view'); if(!view) return;
+  var top=''; try{ top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1].name:''; }catch(e){}
+  if(top!=='about'||document.getElementById('nj-fuji-credit')) return;
+  var card=document.createElement('div'); card.className='glass'; card.id='nj-fuji-credit';
+  card.innerHTML=en2()
+    ?'<h3>Photo credit</h3><p>Mount Fuji watermark photo: “Lake Kawaguchiko Sakura Mount Fuji 1” by <b>Midori</b>, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Lake_Kawaguchiko_Sakura_Mount_Fuji_1.JPG" target="_blank" rel="noopener">Wikimedia Commons</a> (cropped/faded for background use).</p>'
+    :'<h3>ছবির কৃতিত্ব</h3><p>মাউন্ট ফুজির watermark ছবি: “Lake Kawaguchiko Sakura Mount Fuji 1” — <b>Midori</b>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> লাইসেন্সে, <a href="https://commons.wikimedia.org/wiki/File:Lake_Kawaguchiko_Sakura_Mount_Fuji_1.JPG" target="_blank" rel="noopener">Wikimedia Commons</a> থেকে (ব্যাকগ্রাউন্ডের জন্য faded করা)।</p>';
+  view.appendChild(card);
+}).observe(document.body,{childList:true,subtree:true});
+})();
