@@ -7058,8 +7058,8 @@ if (typeof module !== 'undefined') module.exports = { introFlow, njInitPetals, n
           { view: 'unit', params: { lv: '{lv}', n: '{n}' }, label: { bn: 'পরের লেসন {lv} · {n}', en: 'Next lesson {lv} · {n}' } } ] },
       { id: 'kanji_stories', view: 'kanjistory', params: {},
         title: { bn: 'কাঞ্জি গল্পে শিখুন', en: 'Learn Kanji with Stories' },
-        desc: { bn: 'প্রতিটি কাঞ্জির অংশ (radical) ভেঙে গল্পের মাধ্যমে মনে রাখার ব্যবস্থা; সঙ্গে Kanji Breakdown-এ উচ্চারণ ও শব্দ।',
-                en: 'Memorise each kanji through a story built from its parts (radicals); Kanji Breakdown adds readings and example words.' },
+        desc: { bn: 'প্রতিটি কাঞ্জির অংশ (radical) ভেঙে গল্পের মাধ্যমে মনে রাখার ব্যবস্থা; কাঞ্জি ব্রেকডাউন সেগমেন্টের ভেতরেই পাবেন; সঙ্গে উচ্চারণ ও শব্দ।',
+                en: 'Memorise each kanji through a story built from its parts (radicals); Found inside the Kanji Breakdown segment, with readings and example words.' },
         how: { bn: 'গল্প পড়ুন, অংশগুলো মিলিয়ে দেখুন, তারপর Breakdown-এ on/kun উচ্চারণ ও শব্দ অনুশীলন করুন।',
                en: 'Read the story, match the parts, then practise on/kun readings and words in Breakdown.' },
         keywords: ['kanji', 'kanji story', 'stories', 'radical', 'breakdown', 'কাঞ্জি', 'গল্প', 'কাঞ্জি মনে রাখা'],
@@ -7076,8 +7076,8 @@ if (typeof module !== 'undefined') module.exports = { introFlow, njInitPetals, n
         links: [ { view: 'dict', params: {}, label: { bn: 'অভিধান খুলুন', en: 'Open Dictionary' } } ] },
       { id: 'serial_words', view: 'serial', params: {},
         title: { bn: 'ধারাবাহিক শব্দ তালিকা', en: 'Serial Word Lists' },
-        desc: { bn: 'লেভেল অনুযায়ী বিষয়ভিত্তিক (পরিবার, খাবার, যাতায়াত…) শব্দের ধারাবাহিক তালিকা, প্রতিটি গ্রুপে কুইজসহ।',
-                en: 'Level-wise themed word lists (family, food, travel…) in serial order, with a quiz for each group.' },
+        desc: { bn: 'লেভেল অনুযায়ী বিষয়ভিত্তিক (পরিবার, খাবার, যাতায়াত…) শব্দের ধারাবাহিক তালিকা, প্রতিটি গ্রুপে কুইজসহ। শব্দভাণ্ডার সেগমেন্টের ভেতরে পাবেন।',
+                en: 'Inside the Vocabulary segment: level-wise themed word lists (family, food, travel…) in serial order, with a quiz for each group.' },
         how: { bn: 'লেভেল বাছুন → বিষয়ের গ্রুপ বাছুন → শব্দগুলো পড়ুন → গ্রুপের কুইজ দিন। ভুল শব্দ বেশি বার আসবে।',
                en: 'Pick a level → pick a theme group → learn the words → take the group quiz. Missed words come back more often.' },
         keywords: ['vocabulary list', 'word list', 'serial words', 'words serially', 'শব্দ তালিকা', 'ধারাবাহিক শব্দ', 'শব্দ মুখস্থ', 'vocab'],
@@ -11404,12 +11404,201 @@ if(VIEWS.cloze){var _cl=VIEWS.cloze;VIEWS.cloze=function(a){
                                  :5+Math.floor(Math.random()*2));
     for(var i=0;i<n;i++)spawnOne(i*(900+Math.random()*1600));
     /* long quiet gap before next burst */
-    var gap=reading?14000+Math.random()*16000:7000+Math.random()*13000;
+    var gap=reading?13300+Math.random()*15200:6650+Math.random()*12350; /* +5% petal frequency */
     setTimeout(burst,gap);
   }
-  setTimeout(burst,2500+Math.random()*4000);
+  setTimeout(burst,2375+Math.random()*3800);
 })();
 
 markReading(); polishFix();
 window.NJFix={globalLevel:GL,setGlobalLevel:setGL};
+})();
+
+/* ===== Restructure: nested segments, Settings+Google only in Profile =====
+   Kanji Stories inside Kanji Breakdown; Serial Words inside Vocabulary;
+   Confused Words inside Word Family; Settings inside Profile; Google
+   sign-in only in Profile. Data/mapping/global level preserved. */
+(function(){
+'use strict';
+function en(){return (typeof LANG!=='undefined'&&LANG==='en');}
+function v(){return document.getElementById('view');}
+function nestedCard(id,titleBn,titleEn,subBn,subEn,btnBn,btnEn,target){
+  var e=en();
+  return '<div class="glass nj-nested" id="'+id+'"><h3>'+(e?titleEn:titleBn)+'</h3>'
+    +'<p class="sub">'+(e?subEn:subBn)+'</p>'
+    +'<div class="row"><button class="btn3d" data-nj-nested="'+target+'">'+(e?btnEn:btnBn)+'</button></div></div>';
+}
+function bindNested(scope){
+  (scope||document).querySelectorAll('[data-nj-nested]').forEach(function(b){
+    b.onclick=function(){go(b.dataset.njNested);};
+  });
+}
+function insertAfterTopbar(html){
+  var view=v(); if(!view)return null;
+  var d=document.createElement('div'); d.innerHTML=html; var card=d.firstChild;
+  var top=view.querySelector('.topbar');
+  if(top&&top.nextSibling)view.insertBefore(card,top.nextSibling);
+  else if(view.children.length>1)view.insertBefore(card,view.children[1]);
+  else view.appendChild(card);
+  bindNested(card); return card;
+}
+
+/* ---- Home: drop nested/settings tiles, parent subtitles show contents ---- */
+if(VIEWS.home){var _home=VIEWS.home;VIEWS.home=function(a){
+  _home(a);
+  var view=v(); if(!view)return;
+  ['confuse','serial','kanjistory','settings','cloze'].forEach(function(name){
+    view.querySelectorAll('.grid3 [data-go="'+name+'"]').forEach(function(t){t.remove();});
+  });
+  var subs={kanjib:['অংশ ভেঙে + ২,৩৮৩ গল্প','Parts + 2,383 stories'],
+            family:['সম্পর্কিত + বিভ্রান্ত শব্দ','Related + confused words'],
+            wordlist:['১০,১৪০ শব্দ · ধারাবাহিক তালিকা','10,140 words · serial lists'],
+            sentlab:['বাক্য সাজান · পার্টিকল','Build sentences · particles']};
+  Object.keys(subs).forEach(function(name){
+    var t=view.querySelector('.grid3 [data-go="'+name+'"] small');
+    if(t)t.textContent=en()?subs[name][1]:subs[name][0];
+  });
+  /* level banner: change level in Profile now */
+  var ch=document.getElementById('nj-home-level');
+  if(ch)ch.onclick=function(){go('profile');};
+  var banner=view.querySelector('.nj-level-banner .sub');
+  if(banner&&/সেটিংসে|in Settings/.test(banner.textContent)){
+    banner.textContent=en()?'Pick your level in Profile to see only that level everywhere.'
+                           :'প্রোফাইলে লেভেল বাছলে সব জায়গায় শুধু ওই লেভেলই আসবে।';
+  }
+};}
+
+/* ---- Kanji Breakdown: Stories section inside ---- */
+if(VIEWS.kanjib){var _kb=VIEWS.kanjib;VIEWS.kanjib=function(a){
+  _kb(a);
+  var view=v(); if(!view||document.getElementById('nj-nested-stories'))return;
+  var old=document.getElementById('kstorybtn');
+  if(old&&old.closest('.glass'))old.closest('.glass').remove();
+  insertAfterTopbar(nestedCard('nj-nested-stories',
+    '📖 কাঞ্জি গল্প','📖 Kanji Stories',
+    'গল্পে কাঞ্জি শিখুন — লেভেলভিত্তিক আলাদা সেগমেন্টে সব ২,৩৮৩ কাঞ্জির গল্প।',
+    'Learn kanji through stories — all 2,383 kanji, in separate level segments.',
+    'কাঞ্জি গল্প খুলুন','Open Kanji Stories','kanjistory'));
+};}
+
+/* ---- Vocabulary: Serial Words section inside ---- */
+if(VIEWS.wordlist){var _wl=VIEWS.wordlist;VIEWS.wordlist=function(a){
+  _wl(a);
+  var view=v(); if(!view||document.getElementById('nj-nested-serial'))return;
+  var old=document.getElementById('serialbtn');
+  if(old){var row=old.closest('.row'); if(row)row.remove(); else old.remove();}
+  insertAfterTopbar(nestedCard('nj-nested-serial',
+    '🔤 ধারাবাহিক শব্দ','🔤 Learn Words Serially',
+    'বিষয়ভিত্তিক গ্রুপে ধারাবাহিক শব্দ তালিকা, প্রতিটি গ্রুপে কুইজসহ।',
+    'Serial word lists grouped by theme, with a quiz for every group.',
+    'ধারাবাহিক শব্দ খুলুন','Open Serial Words','serial'));
+};}
+
+/* ---- Word Family: Confused Words section inside ---- */
+if(VIEWS.family){var _fam=VIEWS.family;VIEWS.family=function(a){
+  _fam(a);
+  var view=v(); if(!view||document.getElementById('nj-nested-confuse'))return;
+  insertAfterTopbar(nestedCard('nj-nested-confuse',
+    '⚖️ বিভ্রান্ত শব্দ','⚖️ Confused Words',
+    'দেখতে/শুনতে কাছাকাছি শব্দের পার্থক্য পরিষ্কার করে বুঝুন।',
+    'Spot the difference between easily confused words.',
+    'বিভ্রান্ত শব্দ খুলুন','Open Confused Words','confuse'));
+};}
+
+/* ---- Sentence Lab: Particles section inside ---- */
+if(VIEWS.sentlab){var _sl2=VIEWS.sentlab;VIEWS.sentlab=function(a){
+  _sl2(a);
+  var view=v(); if(!view||document.getElementById('nj-nested-cloze'))return;
+  insertAfterTopbar(nestedCard('nj-nested-cloze',
+    '✍️ পার্টিকল','✍️ Particles',
+    'শূন্যস্থান পূরণ — বাক্যের মধ্যে সঠিক পার্টিকল বাছুন।',
+    'Fill in the blank — choose the correct particle in the sentence.',
+    'পার্টিকল খুলুন','Open Particles','cloze'));
+};}
+
+/* ---- Google sign-in wiring (Profile only) ---- */
+function wireProfileSignIn(btn,status){
+  if(!btn||btn.dataset.njProfileSignin)return;
+  btn.dataset.njProfileSignin='1';
+  var fbP=null;
+  function loadFb(){
+    if(fbP)return fbP;
+    var base='https://www.gstatic.com/firebasejs/10.12.2/';
+    function ls(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+    fbP=ls(base+'firebase-app-compat.js').then(function(){return ls(base+'firebase-auth-compat.js');})
+      .then(function(){
+        var cfg=(window.NJ_CONFIG||{}).firebase;
+        if(!cfg||!cfg.apiKey)throw new Error('not-configured');
+        if(!window.firebase.apps.length)window.firebase.initializeApp(cfg);
+        return window.firebase.auth();
+      });
+    return fbP;
+  }
+  loadFb().then(function(auth){
+    auth.onAuthStateChanged(function(user){
+      status.textContent=user
+        ?(en()?'Signed in as ':'সাইন ইন: ')+(user.displayName||user.email||'')
+        :(en()?'Not signed in. Progress is saved on this device.':'সাইন ইন করা নেই। অগ্রগতি এই ডিভাইসে সেভ থাকে।');
+      btn.textContent=user?(en()?'Sign out':'সাইন আউট'):(en()?'Continue with Google':'Google দিয়ে প্রবেশ করুন');
+      btn.onclick=function(){
+        if(auth.currentUser){auth.signOut();return;}
+        var provider=new window.firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).catch(function(err){
+          if(err&&/popup|web-storage|operation-not-supported/i.test(err.code||''))
+            return auth.signInWithRedirect(provider);
+          status.textContent=String(err&&err.message||err);
+        });
+      };
+    });
+  }).catch(function(){
+    status.textContent=en()?'Sign-in unavailable right now (offline?). Progress stays on this device.'
+      :'এখন সাইন ইন পাওয়া যাচ্ছে না (অফলাইন?)। অগ্রগতি এই ডিভাইসেই থাকবে।';
+  });
+}
+
+/* ---- Profile: Settings entry + Google sign-in (the one place) ---- */
+if(VIEWS.profile){var _prof=VIEWS.profile;VIEWS.profile=function(a){
+  _prof(a);
+  var view=v(); if(!view)return;
+  /* Settings button label BN/EN */
+  view.querySelectorAll('[data-go="settings"]').forEach(function(b){
+    b.textContent='⚙️ '+(en()?'Settings':'সেটিংস');
+  });
+  if(document.getElementById('nj-profile-signin'))return;
+  var e=en();
+  var card=document.createElement('div'); card.className='glass'; card.id='nj-profile-signin';
+  card.innerHTML='<h3>'+(e?'Google sign-in':'Google সাইন ইন')+'</h3>'
+    +'<p class="sub">'+(e?'Sign in with Google to save and restore your progress on any device.'
+                         :'Google দিয়ে সাইন ইন করলে অগ্রগতি যেকোনো ডিভাইসে সেভ ও ফিরে পাওয়া যাবে।')+'</p>'
+    +'<div class="row"><button class="btn3d" id="nj-google-btn">🔐 '
+    +(e?'Continue with Google':'Google দিয়ে প্রবেশ করুন')+'</button></div>'
+    +'<div class="sub" id="nj-profile-signin-status"></div>';
+  /* place right after level card if present, else near top */
+  var lvl=view.querySelector('.nj-level-card');
+  if(lvl&&lvl.nextSibling)view.insertBefore(card,lvl.nextSibling);
+  else if(view.children.length>1)view.insertBefore(card,view.children[1]);
+  else view.appendChild(card);
+  wireProfileSignIn(card.querySelector('#nj-google-btn'),
+                    card.querySelector('#nj-profile-signin-status'));
+};}
+
+/* ---- Settings: no Google sign-in here (Profile only), keep AI ---- */
+if(VIEWS.settings){var _set=VIEWS.settings;VIEWS.settings=function(a){
+  _set(a);
+  var view=v(); if(!view)return;
+  view.querySelectorAll('button').forEach(function(b){
+    if(/Google sign-in|Google সাইন ইন|Sign in with Google|Google দিয়ে সাইন ইন/.test(b.textContent))b.remove();
+  });
+  var st=document.getElementById('nj-settings-signin-status');
+  if(st)st.remove();
+  view.querySelectorAll('.glass').forEach(function(box){
+    var h=box.querySelector('h3');
+    if(h&&/^(Sign in|সাইন ইন)$/.test(h.textContent.trim())){
+      h.textContent=en()?'AI Assistant':'AI সহকারী';
+      var p=box.querySelector('p.sub');
+      if(p)p.textContent=en()?'Add your own AI Assistant with your personal API key.'
+                             :'নিজের API key দিয়ে নিজের AI Assistant যোগ করুন।';
+    }
+  });
+};}
 })();

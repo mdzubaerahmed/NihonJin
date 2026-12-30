@@ -738,3 +738,77 @@ body.nj-reading .petal{opacity:.22!important}
 .nj-vocab-table{min-width:560px}
 .nj-vocab-table th{text-align:left;white-space:nowrap}
 .nj-vocab-table td{vertical-align:top}
+
+/* ===== Restructure + black/white recolor (neon edges kept, lesson headings red) ===== */
+:root:not([data-theme="light"]){
+  --bg1:#000000;--bg2:#0b0b0d;--fg:#ffffff;--mut:#b8b8c0;
+  --card:rgba(16,16,19,.88);--line:rgba(255,255,255,.16);
+  --glass:linear-gradient(160deg,rgba(34,34,38,.78),rgba(12,12,15,.88) 55%,rgba(6,6,8,.92));
+  --glass-brd:rgba(255,255,255,.20);
+  --ov:linear-gradient(160deg,rgba(0,0,0,.96),rgba(14,14,17,.88) 48%,rgba(0,0,0,.97));
+  --shadow:rgba(0,0,0,.65);
+}
+:root:not([data-theme="light"]) body{background:linear-gradient(165deg,#000,#101013 52%,#000)}
+:root:not([data-theme="light"]) #bgimg{opacity:.05;filter:grayscale(1)}
+:root:not([data-theme="light"]) header.top{
+  background:linear-gradient(180deg,rgba(8,8,10,.92),rgba(8,8,10,.78));
+  border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+:root:not([data-theme="light"]) .nj-brand-ava{background:radial-gradient(circle at 50% 30%,#2a2a2e,#0c0c0e)}
+:root:not([data-theme="light"]) .nj-wordmark b{color:#fff}
+:root:not([data-theme="light"]) .glass{
+  background:linear-gradient(160deg,rgba(30,30,34,.88),rgba(10,10,13,.94))!important;
+  border:1px solid rgba(255,150,200,.40);
+  box-shadow:0 0 0 1px rgba(90,220,230,.10),0 0 22px rgba(242,80,150,.16),0 18px 36px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+:root:not([data-theme="light"]) .glass:nth-of-type(even){
+  border-color:rgba(90,220,230,.42);
+  box-shadow:0 0 0 1px rgba(255,150,200,.08),0 0 22px rgba(60,200,220,.15),0 18px 36px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+:root:not([data-theme="light"]) .glass:nth-of-type(3n){
+  border-color:rgba(245,200,107,.45);
+  box-shadow:0 0 22px rgba(245,190,90,.15),0 18px 36px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+:root:not([data-theme="light"]) .item{
+  background:linear-gradient(160deg,rgba(28,28,32,.85),rgba(10,10,13,.92))!important;
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 0 14px rgba(255,255,255,.06),inset 0 1px 0 rgba(255,255,255,.08)}
+:root:not([data-theme="light"]) .grid3 .tile3d{
+  background:linear-gradient(160deg,rgba(32,32,37,.88),rgba(9,9,12,.94))!important;color:#fff!important}
+:root:not([data-theme="light"]) .grid3 .tile3d:nth-child(3n+1){border-color:rgba(255,140,190,.75)!important;
+  box-shadow:0 0 18px rgba(255,122,168,.38),inset 0 1px 0 rgba(255,255,255,.22),0 14px 28px rgba(0,0,0,.6)!important}
+:root:not([data-theme="light"]) .grid3 .tile3d:nth-child(3n+2){border-color:rgba(90,235,220,.72)!important;
+  box-shadow:0 0 18px rgba(47,212,196,.36),inset 0 1px 0 rgba(255,255,255,.22),0 14px 28px rgba(0,0,0,.6)!important}
+:root:not([data-theme="light"]) .grid3 .tile3d:nth-child(3n){border-color:rgba(245,200,107,.75)!important;
+  box-shadow:0 0 18px rgba(245,190,90,.36),inset 0 1px 0 rgba(255,255,255,.22),0 14px 28px rgba(0,0,0,.6)!important}
+:root:not([data-theme="light"]) .tile3d b{color:#fff}
+:root:not([data-theme="light"]) .tile3d small{color:#b8b8c0}
+:root:not([data-theme="light"]) .nj-bubble{background:linear-gradient(160deg,#ffffff,#ececef)!important;color:#0c0c0e!important;
+  border-color:rgba(255,255,255,.85)!important;box-shadow:0 10px 24px rgba(0,0,0,.5)!important}
+:root:not([data-theme="light"]) .nj-bubble:after{border-right-color:#f4f4f6}
+:root:not([data-theme="light"]) .nj-searchbar .nj-sb-input{background:rgba(20,20,24,.85);color:#b8b8c0;border-color:rgba(255,255,255,.22)}
+:root:not([data-theme="light"]) .langmenu{background:linear-gradient(165deg,#17171b,#0a0a0d)!important}
+:root:not([data-theme="light"]) .nav{background:rgba(12,12,15,.92)!important;border:1px solid rgba(255,255,255,.18)!important}
+:root:not([data-theme="light"]) .nj-tablewrap th{background:rgba(255,255,255,.10)}
+:root:not([data-theme="light"]) .nj-tablewrap th:first-child,
+:root:not([data-theme="light"]) .nj-tablewrap td:first-child{background:rgba(14,14,17,.97)}
+:root:not([data-theme="light"]) .nj-comp-chip{background:rgba(28,28,33,.75);border-color:rgba(90,220,230,.45)}
+:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{
+  background:rgba(20,20,24,.9)!important;color:#fff!important;border-color:rgba(255,255,255,.22)!important}
+/* Day mode: white/black, neon edges kept */
+:root[data-theme="light"]{--bg1:#ffffff;--bg2:#f0f0f3;--fg:#0a0a0c;--mut:#4c4c55;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.92),rgba(238,238,242,.9));--glass-brd:rgba(10,10,14,.16)}
+:root[data-theme="light"] body{background:linear-gradient(165deg,#fff,#efeff3 52%,#fff)}
+:root[data-theme="light"] #bgimg{opacity:.05;filter:grayscale(1)}
+:root[data-theme="light"] .grid3 .tile3d{background:linear-gradient(160deg,#fff,#f1f1f5)!important;color:#0a0a0c!important}
+:root[data-theme="light"] .grid3 .tile3d:nth-child(3n+1){border-color:rgba(242,80,140,.65)!important;box-shadow:0 0 16px rgba(242,80,140,.30),0 12px 24px rgba(0,0,0,.12)!important}
+:root[data-theme="light"] .grid3 .tile3d:nth-child(3n+2){border-color:rgba(20,168,154,.65)!important;box-shadow:0 0 16px rgba(47,212,196,.30),0 12px 24px rgba(0,0,0,.12)!important}
+:root[data-theme="light"] .grid3 .tile3d:nth-child(3n){border-color:rgba(217,166,46,.7)!important;box-shadow:0 0 16px rgba(245,190,90,.32),0 12px 24px rgba(0,0,0,.12)!important}
+/* lesson headings + bold: red only */
+.lesson h1,.lesson h2,.lesson h3,.lesson h4,.lesson b,.lesson strong{color:#ff2b2b!important}
+:root[data-theme="light"] .lesson h1,:root[data-theme="light"] .lesson h2,
+:root[data-theme="light"] .lesson h3,:root[data-theme="light"] .lesson h4,
+:root[data-theme="light"] .lesson b,:root[data-theme="light"] .lesson strong{color:#d40000!important}
+/* nested segment section cards */
+.nj-nested{border-style:solid}
+.nj-nested h3{margin:0 0 6px}
+.nj-nested .row{margin-top:10px}
+/* segment cards: light slow shifting gradient (layout unchanged) */
+.grid3 .tile3d{background-size:220% 220%!important;animation:njSegGrad 14s ease-in-out infinite alternate}
+@keyframes njSegGrad{0%{background-position:0% 30%}50%{background-position:60% 70%}100%{background-position:100% 30%}}
+@media (prefers-reduced-motion:reduce){.grid3 .tile3d{animation:none}}
