@@ -11604,3 +11604,74 @@ if(VIEWS.settings){var _set=VIEWS.settings;VIEWS.settings=function(a){
   });
 };}
 })();
+
+/* ===== Sentence Lab two sub-segments, pink lesson headings, Home grid
+   centered without Dictionary tile (top search = dictionary), quiz->words
+   flow polish (BN Submit label). Data/mapping/global level preserved. ===== */
+(function(){
+'use strict';
+function en(){return (typeof LANG!=='undefined'&&LANG==='en');}
+function GL(){try{var v=localStorage.getItem('nj-global-level');
+  return ['N5','N4','N3','N2','N1'].indexOf(v)>=0?v:'ALL';}catch(e){return 'ALL';}}
+
+/* ---- Home: remove Dictionary tile (search bar opens full dictionary) ---- */
+if(VIEWS.home){var _home2=VIEWS.home;VIEWS.home=function(a){
+  _home2(a);
+  var view=document.getElementById('view'); if(!view)return;
+  view.querySelectorAll('.grid3 [data-go="dict"]').forEach(function(t){t.remove();});
+  var grid=view.querySelector('.grid3');
+  if(grid)grid.classList.add('nj-grid-center');
+};}
+
+/* ---- Sentence Lab hub: two separate sub-segments ---- */
+VIEWS.sentbuild=function(){
+  var g=GL();
+  if(g!=='ALL'&&typeof startSL==='function'){startSL(g);return;}
+  var e=en();
+  document.getElementById('view').innerHTML=
+    head(e?'Sentence Building':'বাক্য সাজান')
+    +'<div class="glass"><p class="sub">'
+    +(e?'Read the meaning, then arrange the words in the correct order. Choose a level:'
+       :'বাংলা বাক্যের অর্থ দেখে শব্দগুলো সঠিক ক্রমে সাজান। লেভেল বাছুন:')
+    +'</p><div class="row">'
+    +['N1','N2','N3','N4','N5'].map(function(l){
+        return '<button class="btn3d" data-sb="'+l+'">'+l+'</button>';}).join('')
+    +'</div></div>';
+  bindBack();
+  document.querySelectorAll('[data-sb]').forEach(function(b){
+    b.onclick=function(){startSL(b.dataset.sb);};
+  });
+};
+VIEWS.sentlab=function(){
+  var e=en(), g=GL();
+  var lvNote=g!=='ALL'?(' · '+g):'';
+  document.getElementById('view').innerHTML=
+    head((e?'Sentence Lab':'বাক্য ল্যাব')+lvNote)
+    +'<div class="glass nj-nested" id="nj-sub-sentbuild"><h3>'
+    +(e?'🧱 Sentence Building':'🧱 বাক্য সাজান')+'</h3>'
+    +'<p class="sub">'+(e?'Arrange the words in the correct order to build the sentence.'
+                          :'শব্দগুলো সঠিক ক্রমে সাজিয়ে বাক্য তৈরি করুন।')+'</p>'
+    +'<div class="row"><button class="btn3d nj-primary" id="nj-open-sentbuild">'
+    +(e?'Open Sentence Building':'বাক্য সাজান খুলুন')+'</button></div></div>'
+    +'<div class="glass nj-nested" id="nj-sub-particles"><h3>'
+    +(e?'✍️ Particles':'✍️ পার্টিকল')+'</h3>'
+    +'<p class="sub">'+(e?'Fill in the blank — choose the correct particle in the sentence.'
+                          :'শূন্যস্থান পূরণ — বাক্যের মধ্যে সঠিক পার্টিকল বাছুন।')+'</p>'
+    +'<div class="row"><button class="btn3d nj-primary" id="nj-open-particles">'
+    +(e?'Open Particles':'পার্টিকল খুলুন')+'</button></div></div>';
+  bindBack();
+  document.getElementById('nj-open-sentbuild').onclick=function(){go('sentbuild');};
+  document.getElementById('nj-open-particles').onclick=function(){go('cloze');};
+};
+
+/* ---- BN labels: Submit -> জমা দিন (quiz submit buttons) ---- */
+function bnSubmit(){
+  if(en())return;
+  document.querySelectorAll('#view button').forEach(function(b){
+    if(b.textContent.trim()==='Submit'){b.textContent='জমা দিন';b.classList.add('nj-primary');}
+  });
+}
+new MutationObserver(function(){bnSubmit();})
+  .observe(document.getElementById('view')||document.body,{childList:true,subtree:true});
+bnSubmit();
+})();

@@ -812,3 +812,17 @@ body.nj-reading .petal{opacity:.22!important}
 .grid3 .tile3d{background-size:220% 220%!important;animation:njSegGrad 14s ease-in-out infinite alternate}
 @keyframes njSegGrad{0%{background-position:0% 30%}50%{background-position:60% 70%}100%{background-position:100% 30%}}
 @media (prefers-reduced-motion:reduce){.grid3 .tile3d{animation:none}}
+
+/* ===== Pink lesson headings, centered home grid, themed word-flow link ===== */
+/* lesson headings + bold: soft sakura pink matching background (was red) */
+.lesson h1,.lesson h2,.lesson h3,.lesson h4,.lesson b,.lesson strong{color:#ff9ec4!important}
+:root[data-theme="light"] .lesson h1,:root[data-theme="light"] .lesson h2,
+:root[data-theme="light"] .lesson h3,:root[data-theme="light"] .lesson h4,
+:root[data-theme="light"] .lesson b,:root[data-theme="light"] .lesson strong{color:#d6336c!important}
+/* home segments: centered (middle alignment), last row centered too */
+.grid3.nj-grid-center{display:flex;flex-wrap:wrap;justify-content:center;gap:11px}
+.grid3.nj-grid-center .tile3d{flex:0 0 calc((100% - 22px)/3);text-align:center;align-items:center}
+@media (max-width:340px){.grid3.nj-grid-center .tile3d{flex-basis:calc((100% - 11px)/2)}}
+/* 'তবুও শব্দ দেখুন' link: theme pink, not default blue */
+#rwanyway{color:#ff9ec4;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+:root[data-theme="light"] #rwanyway{color:#d6336c}
