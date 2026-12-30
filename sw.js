@@ -1,11 +1,11 @@
 /* NihonJin phase-2 service worker — workstream I replacement template.
- * Drop-in replacement for packaging/sw.js: same vuid87d907d27 /
+ * Drop-in replacement for packaging/sw.js: same vpr59b5074ef0 /
  * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
  *
  * Changes vs packaging template (offline dictionary guarantee):
  *  1. Dictionary chunks (data/dict-N*.json) get their OWN cache
  *     'nj-dict-v1' — NOT versioned with the app — and activate() no longer
- *     deletes it. Previously dict chunks livuid87d907d27 in nj-runtime-<version>,
+ *     deletes it. Previously dict chunks livpr59b5074ef0 in nj-runtime-<version>,
  *     which activate() purged on every deploy, silently losing the offline
  *     dictionary until the user re-downloaded it online.
  *  2. Dict route is cache-first (exact ?v= URL), then network+store, then
@@ -30,7 +30,7 @@
  * remain versioned per deploy and old ones are purged.
  */
 'use strict';
-var VERSION = 'vuid87d907d27';
+var VERSION = 'vpr59b5074ef0';
 var SHELL_CACHE = 'nj-shell-' + VERSION;
 var RUNTIME_CACHE = 'nj-runtime-' + VERSION;
 var DICT_CACHE = 'nj-dict-v1';

@@ -10612,3 +10612,288 @@ window.NJUI={mascot:mascotSVG,streak:streak,confetti:confetti,shareProgress:shar
     };
   });
 })();
+
+
+/* ===== NihonJin PREMIUM glass UI layer (mockup contact-sheet fidelity) =====
+   Skin only: refined SVG icons, BN/EN labels, elegant header/nav, detailed
+   Fuji mascot with scarf. All data/mapping/flows preserved. */
+(function(){
+'use strict';
+var en=function(){return (typeof LANG!=='undefined'&&LANG==='en');};
+var esc3=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+
+/* ---- refined line icons (inline SVG, stroke = currentColor) ---- */
+var P={
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ bookOpen:'<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/>',
+ kanji:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M12 9v7M8.5 20l3.5-4 3.5 4"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+ nodes:'<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><path d="M12 7.6 6.2 16.6M12 7.6l5.8 9M7.6 19h8.8"/>',
+ scale:'<path d="M12 3v18M8 21h8M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0L5 6zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0L19 6z"/>',
+ pen:'<path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/>',
+ stack:'<path d="M4 7.5 12 3l8 4.5-8 4.5L4 7.5z"/><path d="m4 12.5 8 4.5 8-4.5M4 17.5l8 4.5 8-4.5"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+ home:'<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+ bell:'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+ moon:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M19.5 4.5l-1.8 1.8M6.3 17.7l-1.8 1.8"/>',
+ flame:'<path d="M12 22c4.4 0 7.5-3 7.5-7.2 0-3-1.8-5.3-3.4-7C14.6 6.2 13.4 4.6 13.2 2c-3 1.8-4.7 4.6-4.6 7.6 0 .4 0 .8.1 1.2-.7-.6-1.3-1.4-1.7-2.4C5.7 9.7 4.5 12 4.5 14.8 4.5 19 7.6 22 12 22z"/>',
+ headphones:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/><path d="M19 21a3 3 0 0 1-3 2h-2"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h7M8.5 14.5h4.5"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+ heart:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15.5l.9 2.6 2.6.9-2.6.9L19 22.5l-.9-2.6-2.6-.9 2.6-.9L19 15.5z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/>',
+ send:'<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/>',
+ lock:'<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ bot:'<rect x="4.5" y="8" width="15" height="11" rx="3.5"/><path d="M12 8V4.5M8.5 4.5h7"/><circle cx="9.3" cy="13.5" r=".6" fill="currentColor"/><circle cx="14.7" cy="13.5" r=".6" fill="currentColor"/><path d="M9.5 16.8c1.6 1 3.4 1 5 0"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',
+ letters:'<path d="M5 20 12 4l7 16M7.8 14.5h8.4"/>',
+ clip:'<rect x="6" y="4.5" width="12" height="17" rx="2.5"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0M9.5 11h5M9.5 15h5"/>'
+};
+function ico(name,size){
+ return '<svg width="'+(size||25)+'" height="'+(size||25)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[name]||P.spark)+'</svg>';
+}
+window.NJIcon=ico;
+
+/* ---- detailed Fuji mascot with pink scarf (mockup) ---- */
+var _mid=0;
+function mascotPremium(size){
+ _mid++;
+ return '<span class="nj-mascot" aria-hidden="true"><svg width="'+size+'" height="'+size+'" viewBox="0 0 140 140">'
+ +'<defs><linearGradient id="njmg'+_mid+'" x1="0" y1="0" x2="0" y2="1">'
+ +'<stop offset="0" stop-color="#7d9bff"/><stop offset=".55" stop-color="#4a63d8"/><stop offset="1" stop-color="#2c3a9e"/></linearGradient>'
+ +'<linearGradient id="njms'+_mid+'" x1="0" y1="0" x2="0" y2="1">'
+ +'<stop offset="0" stop-color="#ffb3cd"/><stop offset="1" stop-color="#f2508c"/></linearGradient></defs>'
+ +'<ellipse cx="70" cy="128" rx="42" ry="7" fill="rgba(10,10,50,.35)"/>'
+ +'<g class="arm"><path d="M104 88 Q122 74 120 54" stroke="#3c52c4" stroke-width="13" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="120" cy="51" r="9" fill="#ffd9e8"/></g>'
+ +'<path d="M36 92 Q22 100 18 112" stroke="#3c52c4" stroke-width="13" fill="none" stroke-linecap="round"/>'
+ +'<path d="M14 118 L52 38 Q70 22 88 38 L126 118 Q70 132 14 118Z" fill="url(#njmg'+_mid+')"/>'
+ +'<path d="M52 38 Q70 22 88 38 L99 57 Q88 48 79 57 Q70 47 61 57 Q52 48 41 57Z" fill="#fff7ec"/>'
+ +'<path d="M30 104 Q70 118 110 104 L116 118 Q70 132 24 118Z" fill="url(#njms'+_mid+')"/>'
+ +'<path d="M92 108 l16 18 -12 4 -9-16z" fill="url(#njms'+_mid+')"/>'
+ +'<path d="M96 124 l4 8M103 122 l4 8" stroke="#f2508c" stroke-width="3" stroke-linecap="round"/>'
+ +'<path d="M50 80 q5-6 10 0M80 80 q5-6 10 0" stroke="#141a4e" stroke-width="4" fill="none" stroke-linecap="round"/>'
+ +'<path d="M63 90 Q70 97 77 90" stroke="#141a4e" stroke-width="4" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="44" cy="90" r="7" fill="#ff9ec2" opacity=".9"/><circle cx="96" cy="90" r="7" fill="#ff9ec2" opacity=".9"/>'
+ +'<g><circle cx="101" cy="34" r="8" fill="#ff9ec2"/><circle cx="113" cy="41" r="7" fill="#ffb3cd"/>'
+ +'<circle cx="92" cy="44" r="6.5" fill="#ffb3cd"/><circle cx="103" cy="46" r="5" fill="#ffd9e8"/>'
+ +'<circle cx="103" cy="40" r="3" fill="#fff3c9"/></g>'
+ +'</svg></span>';
+}
+window.NJMascotPremium=mascotPremium;
+function upgradeMascots(root){
+ (root||document).querySelectorAll('.nj-mascot').forEach(function(m){
+   if(m.dataset.njPremium) return;
+   var svg=m.querySelector('svg');
+   var size=svg?+(svg.getAttribute('width')||84):84;
+   var tmp=document.createElement('div'); tmp.innerHTML=mascotPremium(size);
+   var fresh=tmp.firstChild; fresh.dataset.njPremium='1';
+   if(m.classList.contains('waving')) fresh.classList.add('waving');
+   m.replaceWith(fresh);
+ });
+}
+
+/* ---- header: brand, online pill, streak flame, bell, theme icon ---- */
+function buildHeader(){
+ var host=document.querySelector('header.top'); if(!host||host.dataset.njPremium) return;
+ host.dataset.njPremium='1';
+ var oldLogo=host.querySelector('.logo-h'); if(oldLogo) oldLogo.remove();
+ var brand=document.createElement('div'); brand.className='nj-brand';
+ brand.innerHTML='<span class="nj-brand-ava">'+mascotPremium(38)+'</span>'
+   +'<span class="nj-wordmark"><b>Nihon<i>Jin</i></b><small data-nj-tagline></small></span>';
+ host.insertBefore(brand,host.firstChild);
+ var online=document.createElement('span'); online.id='nj-online';
+ var thm=document.getElementById('thm');
+ host.insertBefore(online,thm||null);
+ var bell=document.createElement('button'); bell.className='nj-hbtn'; bell.id='nj-bell';
+ bell.innerHTML=ico('bell',20); bell.title=en()?'My progress':'আমার অগ্রগতি';
+ bell.onclick=function(){ if(typeof go==='function') go('myprogress'); };
+ host.insertBefore(bell,thm||null);
+ if(thm){ thm.className='nj-hbtn'; thm.id='thm'; }
+ updateHeader();
+}
+function updateHeader(){
+ var tag=document.querySelector('[data-nj-tagline]');
+ if(tag) tag.textContent=en()?'Japanese, made joyful':'জাপানিজ শেখা এখন আরও মজার';
+ var on=document.getElementById('nj-online');
+ if(on){ var off=!navigator.onLine; on.classList.toggle('off',off);
+   on.innerHTML='<span class="dot"></span>'+(off?(en()?'Offline':'অফলাইন'):(en()?'Online':'অনলাইন')); }
+ var thm=document.getElementById('thm');
+ if(thm){ var light=document.documentElement.getAttribute('data-theme')==='light';
+   var want=light?'sun':'moon';
+   if(thm.dataset.njIco!==want){ thm.dataset.njIco=want; thm.innerHTML=ico(want,20); } }
+ var chip=document.getElementById('nj-streak');
+ if(chip&&chip.textContent.indexOf('🔥')>-1){
+   chip.innerHTML=ico('flame',16)+'<span>'+chip.textContent.replace('🔥','').trim()+'</span>';
+ }
+}
+window.addEventListener('online',updateHeader);
+window.addEventListener('offline',updateHeader);
+
+/* ---- bottom nav: SVG icons + BN/EN labels ---- */
+var NAV=[['home','home','হোম','Home'],['lessons','book','লেসন','Lessons'],
+ ['quiz','check','কুইজ','Quiz'],['dict','search','অভিধান','Dictionary'],
+ ['profile','user','প্রোফাইল','Profile']];
+function buildNav(){
+ document.querySelectorAll('nav.nav button').forEach(function(b){
+   var spec=NAV.filter(function(n){return n[0]===b.dataset.n;})[0]; if(!spec) return;
+   if(!b.dataset.njPremium){ b.dataset.njPremium='1';
+     b.innerHTML='<span class="n-ico">'+ico(spec[1],23)+'</span><span class="n-lab"></span>'; }
+   var lab=b.querySelector('.n-lab');
+   if(lab) lab.textContent=en()?spec[3]:spec[2];
+ });
+}
+
+/* ---- home: mockup-style hero + search + glass segment grid ---- */
+var SEGS=[
+ ['lessons','book','লেসনস','Lessons','N5–N1 · ২০৯ লেসন','N5–N1 · 209 lessons'],
+ ['quiz','check','কুইজ','Quiz','প্রতি লেসনে ১০টি','10 per lesson'],
+ ['dict','search','অভিধান','Dictionary','শব্দ · বাক্য · অনুবাদ','Words · sentences'],
+ ['mock','trophy','মক টেস্ট','Mock Test','JLPT স্ট্যান্ডার্ড','JLPT standard'],
+ ['kanjib','kanji','কাঞ্জি ব্রেকডাউন','Kanji Breakdown','অংশ ভেঙে শেখা','Learn by parts'],
+ ['sentlab','layers','বাক্য ল্যাব','Sentence Lab','বাক্য সাজান','Build sentences'],
+ ['family','nodes','শব্দ পরিবার','Vocabulary Family','সম্পর্কিত শব্দ','Related words'],
+ ['confuse','scale','বিভ্রান্ত শব্দ','Confused Words','পার্থক্য বুঝুন','Spot the difference'],
+ ['cloze','pen','পার্টিকল','Particles','শূন্যস্থান পূরণ','Fill in the blank'],
+ ['wordlist','stack','শব্দভাণ্ডার','Vocabularies','১০,১৪০ শব্দ','10,140 words'],
+ ['serial','list','ধারাবাহিক শব্দ','Learn Words Serially','গ্রুপ কুইজসহ','With group quizzes'],
+ ['kanjistory','bookOpen','কাঞ্জি গল্প','Kanji Stories','২,৩৮৩ গল্প','2,383 stories'],
+ ['settings','gear','সেটিংস','Settings','প্রোফাইল · AI · থিম','Profile · AI · theme']
+];
+VIEWS.home=function(){
+ var e=en();
+ var p=(window.NJUI&&NJUI.profile)?NJUI.profile():{};
+ var name=p.name||(typeof S!=='undefined'&&S.name)||'';
+ var st=(window.NJUI&&NJUI.streak)?NJUI.streak():0;
+ $('#view').innerHTML=
+  '<div class="hero glass">'
+  +'<div class="nj-hero-row">'+mascotPremium(96)
+  +'<div class="nj-bubble">'+(e
+      ?('Hello'+(name?', '+esc3(name):'')+'! '+st+'-day streak. Ready for today’s Japanese? 🌸')
+      :('হ্যালো'+(name?', '+esc3(name):'')+'! '+st+' দিনের streak। আজকের জাপানি শুরু করি? 🌸'))
+  +'</div></div>'
+  +'<div class="hello" style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
+  +'<span>'+(name?(e?'Hello, ':'হ্যালো, ')+esc3(name):(e?'Welcome!':'স্বাগতম!'))+'</span>'
+  +'<span class="langicon-wrap"><button class="langicon" id="langIcon" title="Language / ভাষা">'+ico('globe',14)+' <span>'+(e?'English':'বাংলা')+'</span></button>'
+  +'<span class="langmenu" id="langMenu" hidden><span class="langtitle" style="display:block">'+(e?'Choose language':'ভাষা বাছাই করুন')+'</span>'
+  +'<button data-glob="bn" class="'+(!e?'on':'')+'">বাংলা</button>'
+  +'<button data-glob="en" class="'+(e?'on':'')+'">English</button></span></span></div>'
+  +'<div class="sub">'+(e?'Learn Japanese from N5 to N1 — lessons, kanji stories, mock tests and more, in Bangla and English.'
+                          :'N5 থেকে N1 পর্যন্ত জাপানি শিখুন — লেসন, কাঞ্জি গল্প, মক টেস্টসহ সবকিছু, বাংলা ও ইংরেজিতে।')+'</div>'
+  +'<div class="nj-searchbar"><div class="nj-sb-input" id="nj-sb-go">'+ico('search',18)
+  +'<span>'+(e?'Search a Japanese word…':'জাপানি শব্দ খুঁজুন…')+'</span></div>'
+  +'<button class="nj-sb-btn" id="nj-sb-btn">'+(e?'Search':'খুঁজুন')+'</button></div>'
+  +'</div>'
+  +'<div class="nj-sec-title"><b>'+(e?'All segments':'সব সেগমেন্ট')+'</b><span>JLPT N5–N1</span></div>'
+  +'<div class="grid3">'
+  +SEGS.map(function(s){
+     return '<button class="tile tile3d" data-go="'+s[0]+'"><span class="nj-seg-ico">'+ico(s[1],26)+'</span>'
+       +'<b>'+(e?s[3]:s[2])+'</b><small>'+(e?s[5]:s[4])+'</small></button>';
+   }).join('')
+  +'</div>';
+ document.querySelectorAll('#view [data-go]').forEach(function(b){ b.onclick=function(){ go(b.dataset.go); }; });
+ var sb=document.getElementById('nj-sb-go'), sbb=document.getElementById('nj-sb-btn');
+ if(sb) sb.onclick=function(){ go('dict'); };
+ if(sbb) sbb.onclick=function(){ go('dict'); };
+ var ic=document.getElementById('langIcon'), mn=document.getElementById('langMenu');
+ if(ic&&mn){ ic.onclick=function(ev){ ev.stopPropagation(); mn.hidden=!mn.hidden; }; }
+ document.querySelectorAll('[data-glob]').forEach(function(b){
+   b.onclick=function(){ LANG=b.dataset.glob; localStorage.setItem('nj3-lang',LANG);
+     buildNav(); updateHeader(); goHome(); };
+ });
+ upgradeMascots(document.getElementById('view'));
+};
+
+/* ---- replace crude emoji tile icons elsewhere with SVG ---- */
+var EMOJI_ICO={'📘':'book','📚':'stack','📖':'bookOpen','🔍':'search','✅':'check','📋':'clip','📝':'pen',
+ '🧩':'kanji','🧱':'layers','🌳':'nodes','⚖️':'scale','✍️':'pen','⚙️':'gear','🔤':'list','🎧':'headphones',
+ '🈶':'kanji','💬':'chat','🏠':'home','👤':'user','🌸':'spark','📈':'chart','💝':'heart','🤖':'bot',
+ '🔐':'lock','ℹ️':'info','📤':'send','あ':'letters','ア':'letters','字':'kanji'};
+function polish(root){
+ root=root||document;
+ root.querySelectorAll('.tile3d .ico').forEach(function(el){
+   if(el.dataset.njSvg) return;
+   var t=el.textContent.trim();
+   if(EMOJI_ICO[t]){ el.dataset.njSvg='1'; el.classList.remove('float');
+     el.innerHTML=ico(EMOJI_ICO[t],26); }
+ });
+ /* strip leading emoji from buttons (settings/profile actions) */
+ root.querySelectorAll('.btn3d').forEach(function(b){
+   if(b.dataset.njStrip) return; b.dataset.njStrip='1';
+   var n=b.firstChild;
+   if(n&&n.nodeType===3){
+     var m=n.textContent.match(/^\s*([\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+)\s*/u);
+     if(m&&EMOJI_ICO[m[1].replace(/\uFE0F/g,'')]!==undefined||m&&/[\u{1F300}-\u{1FAFF}]/u.test(m[1])){
+       n.textContent=n.textContent.slice(m[0].length);
+     }
+   }
+ });
+ /* BN titles for hard-coded English heads */
+ if(!en()){
+   var TT={'Particles · Fill in the Blank':'পার্টিকল · শূন্যস্থান পূরণ','Sentence Construction Lab':'বাক্য ল্যাব',
+     'Kanji Breakdown Studio':'কাঞ্জি ব্রেকডাউন','Learn Kanji With Stories':'গল্পে কাঞ্জি শিখুন',
+     'Vocabularies':'শব্দভাণ্ডার','Settings':'সেটিংস','Cloze':'পার্টিকল কুইজ'};
+   root.querySelectorAll('.topbar .ttl').forEach(function(t){
+     var cur=t.textContent.trim(); if(TT[cur]) t.textContent=TT[cur];
+   });
+ }
+ /* primary actions pink; empty (emoji-only) buttons get an icon */
+ root.querySelectorAll('.btn3d').forEach(function(b){
+   var tx=b.textContent.trim();
+   if(!tx && !b.querySelector('svg')){ b.innerHTML=ico('search',20); b.classList.add('nj-primary'); return; }
+   if(/^(সেকশন শুরু করুন|শুরু করুন|খুঁজুন|যাচাই|জমা দিন|পরের|Start|Search|Check|Submit|Next|Begin)/.test(tx)) b.classList.add('nj-primary');
+ });
+ /* BN labels for remaining hard-coded English controls */
+ if(!en()){
+   var BT={'Clear':'মুছুন','Check':'যাচাই','Next':'পরের','Score':'স্কোর','Hint':'ইঙ্গিত','Skip':'বাদ দিন'};
+   root.querySelectorAll('.btn3d').forEach(function(b){
+     var tx=b.textContent.trim(); if(BT[tx]){ b.textContent=BT[tx]; if(tx==='Check') b.classList.add('nj-primary'); }
+   });
+   root.querySelectorAll('.topbar .ttl').forEach(function(t){
+     t.textContent=t.textContent.replace('Sentence Lab','বাক্য ল্যাব').replace('Kanji Breakdown','কাঞ্জি ব্রেকডাউন');
+   });
+   root.querySelectorAll('.sub,.glass .center').forEach(function(t){
+     if(t.children.length===0) t.textContent=t.textContent.replace(/^Score\s/,'স্কোর ');
+   });
+ }
+ /* level pills: pink selected like reference, click moves selection */
+ root.querySelectorAll('.row').forEach(function(r){
+   var bs=[].filter.call(r.querySelectorAll('.btn3d'),function(b){return /^N[1-5]$/.test(b.textContent.trim());});
+   if(bs.length>=3 && !r.dataset.njLv){ r.dataset.njLv='1';
+     if(!bs.some(function(b){return b.classList.contains('nj-primary');})) bs[0].classList.add('nj-primary');
+     bs.forEach(function(b){ b.addEventListener('click',function(){ bs.forEach(function(x){x.classList.remove('nj-primary');}); b.classList.add('nj-primary'); }); });
+   }
+ });
+ upgradeMascots(root===document?document:root);
+}
+var _polishT=null;
+function schedulePolish(){
+ if(_polishT) return;
+ _polishT=setTimeout(function(){ _polishT=null;
+   buildHeader(); buildNav(); updateHeader(); polish(document);
+ },60);
+}
+new MutationObserver(schedulePolish).observe(document.body,{childList:true,subtree:true});
+setInterval(function(){ buildNav(); updateHeader(); },2500);
+buildHeader(); buildNav(); updateHeader(); polish(document);
+/* mock screen needs listening chunk for its test buttons */
+try{
+  var _mockV=VIEWS.mock, _mockLoaded=false;
+  VIEWS.mock=function(a){ _mockV(a);
+    if(!_mockLoaded && window.NJ && NJ.ensure && !(window.LISTEN_TESTS&&LISTEN_TESTS.tests&&LISTEN_TESTS.tests.length)){
+      _mockLoaded=true;
+      NJ.ensure(['listen']).then(function(){ if(window.LISTEN_TESTS&&LISTEN_TESTS.tests.length) _mockV(a); polish(document); }).catch(function(){});
+    }
+  };
+}catch(e){}
+try{if(window.NJ_CONFIG){NJ_CONFIG.introPoster='img/bg.jpg';NJ_CONFIG.introPosterFallback='img/bg.jpg';}}catch(e){}
+  window.NJPremium={icon:ico,mascot:mascotPremium,polish:polish};
+})();
