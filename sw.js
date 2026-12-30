@@ -1,6 +1,6 @@
 /* NihonJin phase-2 service worker — workstream I replacement template.
  * Drop-in replacement for packaging/sw.js: same vuid87d907d27 /
- * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "img/logo.png", "img/bg.jpg", "img/icon-192.png", "img/icon-512.png", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
+ * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
  *
  * Changes vs packaging template (offline dictionary guarantee):
  *  1. Dictionary chunks (data/dict-N*.json) get their OWN cache
@@ -36,7 +36,7 @@ var RUNTIME_CACHE = 'nj-runtime-' + VERSION;
 var DICT_CACHE = 'nj-dict-v1';
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, DICT_CACHE,
   'transformers-cache', 'nihonjin-offline-mt-v1'];
-var PRECACHE = ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "img/logo.png", "img/bg.jpg", "img/icon-192.png", "img/icon-512.png", "data/index.json"];
+var PRECACHE = ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -135,6 +135,42 @@ self.addEventListener('fetch', function (e) {
         }).catch(function () { return hit; });
         return hit || network;
       });
+    })
+  );
+});
+
+/* Release addition: binary media may be committed base64-encoded (*.b64)
+ * because the publishing connector only accepts UTF-8 files. When the real
+ * file 404s, fetch and decode the .b64 sibling and cache the result. */
+function njB64Response(req, url) {
+  return fetch(url.pathname + '.b64').then(function (res) {
+    if (!res.ok) return res;
+    return res.text().then(function (b64) {
+      var bin = atob(b64.trim());
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var mime = /\.opus$/.test(url.pathname) ? 'audio/ogg'
+        : /\.png$/.test(url.pathname) ? 'image/png'
+        : /\.mp4$/.test(url.pathname) ? 'video/mp4' : 'image/jpeg';
+      var out = new Response(bytes, { headers: { 'Content-Type': mime } });
+      caches.open(RUNTIME_CACHE).then(function (c) { c.put(req, out.clone()); });
+      return out;
+    });
+  });
+}
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (!/\.(opus|png|jpg|jpeg|mp4)$/.test(url.pathname)) return;
+  e.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req).then(function (res) {
+        if (res.ok) return res;
+        return njB64Response(req, url);
+      }).catch(function () { return njB64Response(req, url); });
     })
   );
 });
