@@ -10955,11 +10955,12 @@ function hideSignInElsewhere(){
   });
 }
 
-/* ---- level-filter generic result items (dict/family/confuse) ---- */
+/* ---- level-filter generic result items (family/confuse only;
+   Dictionary is EXEMPT: search spans ALL levels N5-N1 always) ---- */
 function filterItemsByLevel(){
   var g=GL(); if(g==='ALL')return;
   var top=(typeof stack!=='undefined'&&stack.length)?stack[stack.length-1].name:'';
-  if(['dict','family','confuse'].indexOf(top)<0)return;
+  if(['family','confuse'].indexOf(top)<0)return;
   document.querySelectorAll('#view .item').forEach(function(it){
     var lv=it.querySelector('.lv');
     if(lv&&LEVELS.indexOf(lv.textContent.trim())>=0&&lv.textContent.trim()!==g)it.style.display='none';
@@ -11169,12 +11170,12 @@ function levelCardHtml(){
   }).join('');
   return '<div class="glass nj-level-card"><h3>'+(e?'🎯 My level (whole app)':'🎯 আমার লেভেল (পুরো অ্যাপ)')+'</h3>'
     +'<p class="sub">'+(e
-      ?'Choose one level here and every segment — Lessons, Quiz, Kanji, Stories, Words, Dictionary, Mock, Listening, Particles — shows only that level. Change it any time when you move up.'
-      :'এখানে একবার লেভেল বাছলেই সব সেগমেন্টে — লেসন, কুইজ, কাঞ্জি, গল্প, শব্দ, অভিধান, মক, শোনা, পার্টিকল — শুধু ওই লেভেলের ডেটাই আসবে। পরের লেভেলে উঠলে এখান থেকে বদলে নিন।')
+      ?'Choose one level here and every segment — Lessons, Quiz, Kanji, Stories, Words, Mock, Listening, Particles — shows only that level. Dictionary search always covers all levels (N5–N1). Change it any time when you move up.'
+      :'এখানে একবার লেভেল বাছলেই সব সেগমেন্টে — লেসন, কুইজ, কাঞ্জি, গল্প, শব্দ, মক, শোনা, পার্টিকল — শুধু ওই লেভেলের ডেটাই আসবে। শুধু অভিধানে সব লেভেলের (N5–N1) শব্দ খোঁজা যাবে। পরের লেভেলে উঠলে এখান থেকে বদলে নিন।')
     +'</p><div class="nj-level-row">'+btns+'</div>'
     +'<div class="sub" data-njgl-msg>'+(g==='ALL'
       ?(e?'Currently showing all levels (N5–N1).':'এখন সব লেভেল (N5–N1) দেখানো হচ্ছে।')
-      :(e?'Now showing only '+g+' everywhere.':'এখন সব জায়গায় শুধু '+g+' দেখানো হচ্ছে।'))
+      :(e?'Now showing only '+g+' everywhere except Dictionary (all levels).':'এখন অভিধান ছাড়া সব জায়গায় শুধু '+g+' দেখানো হচ্ছে; অভিধানে সব লেভেল।'))
     +'</div></div>';
 }
 function bindLevelCard(scope){
@@ -11185,7 +11186,7 @@ function bindLevelCard(scope){
       var m=(scope||document).querySelector('[data-njgl-msg]');
       if(m)m.textContent=b.dataset.njgl==='ALL'
         ?(en()?'Currently showing all levels (N5–N1).':'এখন সব লেভেল (N5–N1) দেখানো হচ্ছে।')
-        :(en()?'Now showing only '+b.dataset.njgl+' everywhere.':'এখন সব জায়গায় শুধু '+b.dataset.njgl+' দেখানো হচ্ছে।');
+        :(en()?'Now showing only '+b.dataset.njgl+' everywhere except Dictionary (all levels).':'এখন অভিধান ছাড়া সব জায়গায় শুধু '+b.dataset.njgl+' দেখানো হচ্ছে; অভিধানে সব লেভেল।');
     };
   });
 }
@@ -11256,7 +11257,7 @@ if(VIEWS.home){var _home=VIEWS.home;VIEWS.home=function(a){_home(a);
   d.innerHTML='<b>'+(e?'🎯 Level: ':'🎯 লেভেল: ')+(g==='ALL'?(e?'All (N5–N1)':'সব (N5–N1)'):g)+'</b>'
     +'<span class="sub">'+(g==='ALL'
       ?(e?'Pick your level in Settings to see only that level everywhere.':'সেটিংসে লেভেল বাছলে সব জায়গায় শুধু ওই লেভেলই আসবে।')
-      :(e?'Showing only '+g+' in every segment.':'সব সেগমেন্টে শুধু '+g+' দেখানো হচ্ছে।'))+'</span>'
+      :(e?'Showing only '+g+' in every segment except Dictionary.':'অভিধান ছাড়া সব সেগমেন্টে শুধু '+g+' দেখানো হচ্ছে।'))+'</span>'
     +'<button class="btn3d" id="nj-home-level">'+(e?'Change':'বদলান')+'</button>';
   var hero=v.querySelector('.hero');
   if(hero&&hero.nextSibling)v.insertBefore(d,hero.nextSibling); else v.appendChild(d);
@@ -11674,4 +11675,143 @@ function bnSubmit(){
 new MutationObserver(function(){bnSubmit();})
   .observe(document.getElementById('view')||document.body,{childList:true,subtree:true});
 bnSubmit();
+})();
+
+/* ===== Dictionary exception: search spans ALL levels N5-N1 =====
+   Global level selector filters every other segment; Dictionary/search
+   always accesses the full 10,140-word list, results carry level tags.
+   Online: wider access via Jotoba API (free, no key, CORS-enabled,
+   JMdict/EDRDG data) in a separate labelled section; Jisho.org API has
+   no CORS headers so it is offered as an external search link fallback.
+   Offline: app words only + note. No developer API key anywhere. */
+(function(){
+'use strict';
+function en(){return (typeof LANG!=='undefined'&&LANG==='en');}
+function topName(){return (typeof stack!=='undefined'&&stack.length)?stack[stack.length-1].name:'';}
+function escX(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* kana -> Hepburn romaji (basic, for online results) */
+var KANA={'あ':'a','い':'i','う':'u','え':'e','お':'o','か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko','さ':'sa','し':'shi','す':'su','せ':'se','そ':'so','た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to','な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no','は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho','ま':'ma','み':'mi','む':'mu','め':'me','も':'mo','や':'ya','ゆ':'yu','よ':'yo','ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro','わ':'wa','を':'wo','ん':'n','が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go','ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo','だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do','ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo','ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po','ぁ':'a','ぃ':'i','ぅ':'u','ぇ':'e','ぉ':'o','ゃ':'ya','ゅ':'yu','ょ':'yo','ゎ':'wa'};
+var YOON={'きゃ':'kya','きゅ':'kyu','きょ':'kyo','しゃ':'sha','しゅ':'shu','しょ':'sho','ちゃ':'cha','ちゅ':'chu','ちょ':'cho','にゃ':'nya','にゅ':'nyu','にょ':'nyo','ひゃ':'hya','ひゅ':'hyu','ひょ':'hyo','みゃ':'mya','みゅ':'myu','みょ':'myo','りゃ':'rya','りゅ':'ryu','りょ':'ryo','ぎゃ':'gya','ぎゅ':'gyu','ぎょ':'gyo','じゃ':'ja','じゅ':'ju','じょ':'jo','ぢゃ':'ja','ぢゅ':'ju','ぢょ':'jo','びゃ':'bya','びゅ':'byu','びょ':'byo','ぴゃ':'pya','ぴゅ':'pyu','ぴょ':'pyo','ふぁ':'fa','ふぃ':'fi','ふぇ':'fe','ふぉ':'fo','うぃ':'wi','うぇ':'we','ゔぁ':'va','ゔぃ':'vi','ゔ':'vu','ゔぇ':'ve','ゔぉ':'vo','てぃ':'ti','でぃ':'di','とぅ':'tu','どぅ':'du','しぇ':'she','ちぇ':'che','じぇ':'je'};
+function kanaToRomaji(s){
+  if(!s)return '';
+  s=String(s).replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});
+  var out='',i=0;
+  while(i<s.length){
+    var two=s.substr(i,2);
+    if(YOON[two]){out+=YOON[two];i+=2;continue;}
+    var c=s[i];
+    if(c==='っ'||c==='ッ'){var n=YOON[s.substr(i+1,2)]||KANA[s[i+1]]||'';if(n)out+=n[0];i++;continue;}
+    if(c==='ー'){var v=out.slice(-1);if('aiueo'.indexOf(v)>=0)out+=v;i++;continue;}
+    out+=KANA[c]||c;i++;
+  }
+  return out;
+}
+
+function onlineBox(){
+  var view=document.getElementById('view'); if(!view)return null;
+  var box=view.querySelector('#nj-dict-online');
+  if(!box){
+    var dres=view.querySelector('#dres');
+    if(!dres)return null;
+    box=document.createElement('div'); box.id='nj-dict-online';
+    dres.parentNode.insertBefore(box,dres.nextSibling);
+  }
+  return box;
+}
+function jishoLink(q){
+  return '<a class="nj-dict-jisho" href="https://jisho.org/search/'+encodeURIComponent(q)
+    +'" target="_blank" rel="noopener">'+(en()?'Search on Jisho.org ↗':'Jisho.org-এ খুঁজুন ↗')+'</a>';
+}
+var _seq=0,_deb=null,_lastQ='';
+function renderOnline(q){
+  var box=onlineBox(); if(!box)return;
+  if(!q||q.length<2||q.length>24||/[。、]/.test(q)){box.innerHTML='';_lastQ='';return;}
+  if(!navigator.onLine){
+    box.innerHTML='<div class="sub nj-dict-online-note">📴 '
+      +(en()?'Offline: showing app words only (all levels N5–N1). Connect to the internet for wider online dictionary results.'
+            :'অফলাইন: শুধু অ্যাপের শব্দ দেখানো হচ্ছে (সব লেভেল N5–N1)। আরো বিস্তৃত অনলাইন ফলাফলের জন্য ইন্টারনেটে যুক্ত হোন।')
+      +'</div>';
+    return;
+  }
+  var seq=++_seq; _lastQ=q;
+  box.innerHTML='<div class="sub nj-dict-online-note">🌐 '
+    +(en()?'Searching online dictionary…':'অনলাইন অভিধানে খোঁজা হচ্ছে…')+'</div>';
+  fetch('https://jotoba.de/api/search/words',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({query:q,language:'English',no_english:false})
+  }).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(d){
+    if(seq!==_seq||topName()!=='dict')return;
+    var words=(d&&d.words)||[];
+    var head='<div class="sub nj-dict-online-head">🌐 <b>'
+      +(en()?'Online results':'অনলাইন ফলাফল')+'</b> · '
+      +(en()?'source: Jotoba (JMdict / EDRDG)':'সূত্র: Jotoba (JMdict / EDRDG)')
+      +' · '+jishoLink(q)+'</div>';
+    if(!words.length){
+      box.innerHTML=head+'<div class="sub">'
+        +(en()?'No online result for this word.':'এই শব্দের অনলাইন ফলাফল পাওয়া যায়নি।')+'</div>';
+      return;
+    }
+    box.innerHTML=head+words.slice(0,5).map(function(w){
+      var rd=w.reading||{}, jp=rd.kanji||rd.kana||'', kana=rd.kana||'';
+      var glosses=[];
+      (w.senses||[]).slice(0,3).forEach(function(s){
+        (s.glosses||[]).slice(0,3).forEach(function(g){if(glosses.indexOf(g)<0)glosses.push(g);});
+      });
+      return '<div class="item nj-dict-online-item"><div class="big">'+escX(jp)
+        +' <span class="lv nj-dict-lvtag">'+(en()?'online':'অনলাইন')+'</span></div>'
+        +'<div class="sub">'+escX(kana)+(kana?' · '+escX(kanaToRomaji(kana)):'')+'</div>'
+        +'<div>'+escX(glosses.join(', '))+'</div></div>';
+    }).join('');
+  }).catch(function(){
+    if(seq!==_seq||topName()!=='dict')return;
+    box.innerHTML='<div class="sub nj-dict-online-note">🌐 '
+      +(en()?'Online dictionary could not be reached. App results above still work. '
+            :'অনলাইন অভিধানে পৌঁছানো যায়নি। উপরের অ্যাপের ফলাফল ঠিক আছে। ')
+      +jishoLink(q)+'</div>';
+  });
+}
+function queueOnline(q){
+  if(_deb)clearTimeout(_deb);
+  _deb=setTimeout(function(){_deb=null;renderOnline(q);},650);
+}
+
+function decorateDict(){
+  if(topName()!=='dict')return;
+  var view=document.getElementById('view'); if(!view)return;
+  /* safety net: never hide dictionary results by level */
+  view.querySelectorAll('#dres .item').forEach(function(it){
+    if(it.style.display==='none')it.style.display='';
+    var lv=it.querySelector('.lv');
+    if(lv)lv.classList.add('nj-dict-lvtag');
+  });
+  if(!view.querySelector('#nj-dict-all-note')){
+    var inp=view.querySelector('#dq');
+    if(inp){
+      var note=document.createElement('p');
+      note.id='nj-dict-all-note'; note.className='sub nj-dict-all-note';
+      note.textContent=en()
+        ?'🔍 Dictionary searches all levels (N5–N1, 10,140 words) — your selected level does not limit it. Each result shows its level tag. Online, wider results from the internet appear below.'
+        :'🔍 অভিধানে সব লেভেলের (N5–N1, ১০,১৪০ শব্দ) খোঁজা যাবে — বাছাই করা লেভেল এখানে সীমা দেয় না। প্রতিটি ফলাফলে লেভেল ট্যাগ দেখাবে। অনলাইনে থাকলে নিচে ইন্টারনেটের বিস্তৃত ফলাফলও আসবে।';
+      inp.parentNode.insertBefore(note,inp);
+    }
+  }
+  onlineBox();
+}
+var _t=null;
+function schedule(){if(_t)return;_t=setTimeout(function(){_t=null;decorateDict();},60);}
+try{
+  var mo=new MutationObserver(schedule);
+  var view=document.getElementById('view');
+  if(view)mo.observe(view,{childList:true,subtree:true});
+}catch(e){}
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='dq'){schedule();queueOnline(e.target.value.trim());}
+},true);
+window.addEventListener('online',function(){if(topName()==='dict'&&_lastQ)renderOnline(_lastQ);});
+window.addEventListener('offline',function(){if(topName()==='dict'&&_lastQ)renderOnline(_lastQ);});
+schedule();
+window.NJDictAll={decorate:decorateDict,online:renderOnline,romaji:kanaToRomaji};
 })();

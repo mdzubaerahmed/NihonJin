@@ -826,3 +826,12 @@ body.nj-reading .petal{opacity:.22!important}
 /* 'তবুও শব্দ দেখুন' link: theme pink, not default blue */
 #rwanyway{color:#ff9ec4;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 :root[data-theme="light"] #rwanyway{color:#d6336c}
+
+/* ===== Dictionary all-levels note + level tag ===== */
+.nj-dict-all-note{margin:6px 0 10px;opacity:.92}
+#view .item .lv.nj-dict-lvtag{display:inline-block;padding:1px 9px;margin-left:6px;border-radius:999px;font-size:.72em;font-weight:700;letter-spacing:.04em;vertical-align:middle;color:#ff9ec4;border:1px solid rgba(255,158,196,.55);background:rgba(255,158,196,.10)}
+html[data-theme="light"] #view .item .lv.nj-dict-lvtag{color:#d6336c;border-color:rgba(214,51,108,.5);background:rgba(214,51,108,.08)}
+.nj-dict-online-head{margin:14px 0 8px}
+.nj-dict-online-note{margin:12px 0 4px;opacity:.92}
+.nj-dict-jisho{color:#ff9ec4;text-decoration:none;font-weight:600}
+html[data-theme="light"] .nj-dict-jisho{color:#d6336c}
